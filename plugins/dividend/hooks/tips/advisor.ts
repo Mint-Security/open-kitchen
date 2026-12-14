@@ -4,7 +4,7 @@
 // Pure functions, no `$`.
 
 import type { DividendRateLimit, DividendUsage } from '../../types'
-import { dayTime, duration, tokens, usd } from '../display/format'
+import { dayTime, duration, tokenCount, usd } from '../display/format'
 import type { Tip } from './kinds'
 
 const CONTEXT_PERCENT = 60
@@ -28,7 +28,7 @@ const listOf = (items: string[]): string =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`
 
 // The breakdown's figures are Claude Code's local estimate; /context counts exactly.
-export const about = (n: number | null): string => (n ? `about ${tokens(n)}` : '0')
+export const about = (n: number | null): string => (n ? `about ${tokenCount(n)}` : '0')
 
 // Claude Code labels each instruction file with where it was loaded from, and each place has its own remedy.
 type Scope = { name: string; say: (amount: string) => string }
@@ -95,12 +95,12 @@ const contextTips = (usage: DividendUsage, ctx: UsageContext): Tip[] => {
   const why =
     percent >= CONTEXT_PERCENT || usage.contextWindow === null
       ? `This conversation fills ${percent}% of the context window, and each message carries all of it.`
-      : `That is ${percent}% of a ${tokens(usage.contextWindow)}-token window, so Claude Code won't compact it on its own for a long while, and each message carries all of it.`
+      : `That is ${percent}% of a ${tokenCount(usage.contextWindow)}-token window, so Claude Code won't compact it on its own for a long while, and each message carries all of it.`
   return [
     {
       id: ids.filling,
       kind: 'context',
-      title: `Every message now carries ${tokens(held)} tokens`,
+      title: `Every message now carries ${tokenCount(held)} tokens`,
       body: `${why} At a natural breakpoint, /compact keeps the gist and makes every turn lighter; /clear between unrelated tasks starts from nothing.`
     }
   ]
@@ -110,7 +110,7 @@ const mcpTips = (usage: DividendUsage, ctx: UsageContext): Tip[] => {
   const unused = usage.unusedMcp.filter(server => server.tokens >= MCP_SERVER_TOKENS)
   const total = unused.reduce((sum, server) => sum + server.tokens, 0)
   if (ctx.mainTurns < MCP_AFTER_TURNS || unused.length === 0) return []
-  const named = listOf(unused.slice(0, 3).map(server => `${server.server} (${tokens(server.tokens)})`))
+  const named = listOf(unused.slice(0, 3).map(server => `${server.server} (${tokenCount(server.tokens)})`))
   const more = unused.length > 3 ? ` and ${unused.length - 3} more` : ''
   return [
     {

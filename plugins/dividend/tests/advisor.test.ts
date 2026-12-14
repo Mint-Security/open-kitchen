@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { duration, keyOf, tokens } from '../hooks/display/format'
+import { duration, keyOf, tokenCount } from '../hooks/display/format'
 import { instructionScopes, sessionRows, usageLine } from '../hooks/display/status'
 import { heaviestModelName, modelFitTip, startModelTip, usageTips } from '../hooks/tips/advisor'
 import type { UsageContext } from '../hooks/tips/advisor'
@@ -39,7 +39,7 @@ const ctx = (patch: Partial<UsageContext> = {}): UsageContext => ({
 const kinds = (u: DividendUsage, c: UsageContext = ctx()) => usageTips(u, c).map(tip => tip.kind)
 
 test('numbers read the way people say them', () => {
-  expect([tokens(950), tokens(1_234), tokens(48_600), tokens(1_250_000)]).toEqual(['950', '1.2k', '49k', '1.3M'])
+  expect([tokenCount(950), tokenCount(1_234), tokenCount(48_600), tokenCount(1_250_000)]).toEqual(['950', '1.2k', '49k', '1.3M'])
   expect([duration(40), duration(600), duration(3 * 3600), duration(3 * 86400)]).toEqual(['40 s', '10 min', '3 h', '3 days'])
   expect(keyOf('/Users/dana/repo')).toBe(keyOf('/Users/dana/repo'))
   expect(keyOf('/Users/dana/repo')).not.toBe(keyOf('/Users/dana/other'))

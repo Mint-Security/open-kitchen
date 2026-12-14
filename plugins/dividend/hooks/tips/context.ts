@@ -1,6 +1,6 @@
 // What makes the conversation grow, and good moments to make it lighter. Pure functions, no `$`.
 
-import { plain, tokens } from '../display/format'
+import { plain, tokenCount } from '../display/format'
 import type { Tip } from './kinds'
 
 // One tool result of a main turn: which tool, how the person would recognise it, and its size.
@@ -36,8 +36,8 @@ export const growthTip = (turn: { added: number; outputs: ToolOutput[]; sessionK
   return {
     id: `tip:growth:${turn.sessionKey}:${toolKey(biggest.tool)}`,
     kind: 'growth',
-    title: `That turn added ${tokens(turn.added)} tokens to the conversation`,
-    body: `About ${tokens(Math.min(estimate, turn.added))} of it came from ${biggest.label}, and every later message carries it. ${advice} Once it is no longer needed, /compact drops it.`
+    title: `That turn added ${tokenCount(turn.added)} tokens to the conversation`,
+    body: `About ${tokenCount(Math.min(estimate, turn.added))} of it came from ${biggest.label}, and every later message carries it. ${advice} Once it is no longer needed, /compact drops it.`
   }
 }
 
@@ -49,7 +49,7 @@ export const breakpointTip = (turn: { breakpoint: Breakpoint | null; context: nu
     id: `tip:breakpoint:${turn.sessionKey}`,
     kind: 'breakpoint',
     title: 'A good moment to compact',
-    body: `You just ${what}, with ${tokens(turn.context)} tokens in the conversation. Starting the next task? /clear starts it fresh. Carrying on? Compacting keeps a short brief (the goal, the next step, the files touched) and makes every turn after it lighter.`,
+    body: `You just ${what}, with ${tokenCount(turn.context)} tokens in the conversation. Starting the next task? /clear starts it fresh. Carrying on? Compacting keeps a short brief (the goal, the next step, the files touched) and makes every turn after it lighter.`,
     action: 'compact'
   }
 }
@@ -61,7 +61,7 @@ export const rereadTip = (read: { name: string; count: number; chars: number; se
     id: `tip:reread:${read.sessionKey}`,
     kind: 'reread',
     title: `${read.name} was read ${read.count} times this session`,
-    body: `Each read puts the file into the conversation again, about ${tokens(Math.round(read.chars / CHARS_PER_TOKEN))} tokens each time here, and every later message carries all the copies. A short note of what matters in it, or asking Claude to search it instead of reading it whole, keeps the conversation lighter.`
+    body: `Each read puts the file into the conversation again, about ${tokenCount(Math.round(read.chars / CHARS_PER_TOKEN))} tokens each time here, and every later message carries all the copies. A short note of what matters in it, or asking Claude to search it instead of reading it whole, keeps the conversation lighter.`
   }
 }
 

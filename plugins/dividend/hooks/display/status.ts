@@ -7,7 +7,7 @@ import type { DividendRateLimit, DividendUsage } from '../../types'
 import type { Figures, SessionState } from '../state'
 import { about, byScope, isSeatPlan, scopeOf } from '../tips/advisor'
 import { ttlText } from '../tips/cache'
-import { clockTime, dayTime, tokens, usd } from './format'
+import { clockTime, dayTime, tokenCount, usd } from './format'
 import { bar } from './rows'
 import type { Row } from './rows'
 
@@ -35,7 +35,7 @@ export const sessionRows = (usage: DividendUsage): Row[] => {
   const cache = cacheRow(usage)
   if (cache) rows.push(cache)
   if (usage.memoryTokens !== null) {
-    const scopes = instructionScopes(usage).map(scope => `${scope.name} ${tokens(scope.tokens)}`)
+    const scopes = instructionScopes(usage).map(scope => `${scope.name} ${tokenCount(scope.tokens)}`)
     rows.push({ label: 'Instruction files', value: about(usage.memoryTokens), ...(scopes.length > 0 ? { note: scopes.join(', ') } : {}) })
   }
   return rows
