@@ -11,6 +11,11 @@ The first release of Commonmind: a shared, searchable history of your team's Cla
 - Releases are tagged `commonmind--vX.Y.Z`. The installer, and the command an invite prints, download from this repository's latest release.
 - Requires macOS or Linux. Apache-2.0, like the rest of the repository.
 
+## pair 0.1.4
+
+- Two lines in the mod are written so the Claude directory's scan can read them: a field that shared its name with `read()`, and the call that starts the pairing's timer.
+- No change in what Pair does.
+
 ## pair 0.1.3
 
 - The guest's pane shows when the host's Claude is at work, as the host's spinner does: from the moment a turn starts until it ends, a row under the conversation says Claude is thinking, or working while a tool call runs, with how long the turn has taken (`✻ Thinking… (12s)`).
@@ -40,6 +45,11 @@ First release candidate.
 - `/pair preview` shows the host's pane above the guest's before anyone joins.
 - Everything from the other side is cleaned before it is shown.
 - Requires Claude Code 2.1.291 or newer, on macOS or Linux.
+
+## dividend 0.1.3
+
+- The file opener's three commands (`explorer.exe`, `open -t`, `xdg-open`) are each written out at the call that runs them, so the Claude directory's scan can check them, and the token-count formatter has a clearer name.
+- No change in what Dividend does.
 
 ## dividend 0.1.2
 
