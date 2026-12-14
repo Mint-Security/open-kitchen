@@ -2,10 +2,10 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, MatchedHook, Register, SessionMeasureInput, SessionUsage, Timer, TurnUsage } from 'claude-code'
 
 import type { DividendRateLimit, DividendReaction, DividendTip } from '../types'
-import { keyOf, plain, tokens } from './display/format'
+import { keyOf, plain, tokenCount } from './display/format'
 import { lessonText } from './display/lessons'
 import type { LessonTopic } from './display/lessons'
-import { isOpenable, isWindowsPath, openerArgv } from './display/open-file'
+import { forExplorer, isOpenable, isWindowsPath } from './display/open-file'
 import { cardRows, cardText } from './display/rows'
 import { newConversation, sessionRows, usageLine, usageOf } from './display/status'
 import { fileNameIn, serverOf } from './display/tool-labels'
@@ -761,7 +761,7 @@ async function runCompaction($: EngineInterface, extra: string, { automatic = fa
       return { isDone: false, text: `The compaction was skipped (${result.skip}).` }
     }
     await afterCompaction($)
-    const sizes = result.tokensBefore !== undefined && result.tokensAfter !== undefined ? `: ${tokens(result.tokensBefore)} to ${tokens(result.tokensAfter)} tokens` : ''
+    const sizes = result.tokensBefore !== undefined && result.tokensAfter !== undefined ? `: ${tokenCount(result.tokensBefore)} to ${tokenCount(result.tokensAfter)} tokens` : ''
     return { isDone: true, text: `Compacted${sizes}.` }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -821,7 +821,12 @@ async function openFile($: EngineInterface, path: string) {
   const isWindows = isWindowsPath(path)
   const isMac = !isWindows && (await $.fs.exists('/System/Library/CoreServices/SystemVersion.plist').catch(() => false))
   try {
-    const { exitCode } = await $.process.run(openerArgv(path, isMac), init)
+    // The system's own opener, with the file as its one argument.
+    const { exitCode } = isWindows
+      ? await $.process.run(['explorer.exe', forExplorer(path)], init)
+      : isMac
+        ? await $.process.run(['open', '-t', path], init)
+        : await $.process.run(['xdg-open', path], init)
     // Explorer exits nonzero even when it opened the file.
     if (exitCode === 0 || isWindows) {
       return

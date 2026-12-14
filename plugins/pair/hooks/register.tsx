@@ -113,7 +113,7 @@ const clockAtom = atom({ plugin: 'pair', key: 'clock' } as const, 0)
 
 type PollBody = {
   now: number
-  read: number[]
+  taken: number[]
   peer: { pid: string; seenAt: number; rev: number; state: string } | null
   messages: { seq: number; pid: string; data: string }[]
 }
@@ -825,7 +825,7 @@ async function readPeer($: EngineInterface, room: PairRoom): Promise<PollBody | 
   }
   return {
     now: nowMs,
-    read: seqs,
+    taken: seqs,
     peer: state ? { pid: state.pid, seenAt: isConnected ? nowMs : lastConnectedAt, rev: stateEntry?.mtimeMs ?? 0, state: state.data } : null,
     messages
   }
@@ -981,7 +981,7 @@ async function applyPoll($: EngineInterface, room: PairRoom, keys: RoomKeys, pol
     await ingestFromPeer($, room, body, known, peerName)
     known.add(body.mid)
   }
-  if (poll.read.length > 0) await update($, receivedAtom, received => withReceived(received, poll.read))
+  if (poll.taken.length > 0) await update($, receivedAtom, received => withReceived(received, poll.taken))
 }
 
 async function keepAlive($: EngineInterface, room: PairRoom) {
@@ -1462,9 +1462,7 @@ async function resolveName($: EngineInterface) {
 
 // The loop only runs while a pairing is open.
 function ensureTimer($: EngineInterface) {
-  if (timer) return
-  const ticking = $.clock.every(TICK_MS, () => tick($))
-  timer = ticking
+  if (!timer) timer = $.clock.every(TICK_MS, () => detach(tick($)))
 }
 
 function stopTimer() {

@@ -2,7 +2,7 @@
 // one happens. Pure functions, no `$`.
 
 import type { DividendCacheTtl, DividendTtlSource, DividendUsage } from '../../types'
-import { clockTime, duration, tokens, usd } from '../display/format'
+import { clockTime, duration, tokenCount, usd } from '../display/format'
 import type { Tip } from './kinds'
 
 export type Plan = 'subscription' | 'over-limits' | 'api'
@@ -149,11 +149,11 @@ export const recacheTip = (turn: TurnFacts, sessionKey: string): Tip | null => {
     return {
       id: `tip:switch:${sessionKey}`,
       kind: 'switch',
-      title: `Switching models re-cached ${tokens(turn.cacheWrite)} tokens`,
+      title: `Switching models re-cached ${tokenCount(turn.cacheWrite)} tokens`,
       body: `Each model keeps its own prompt cache, so the first message on ${turn.model} wrote the whole conversation to the cache again${cost}. Switching at the start of a task, or right after /compact, costs far less.`
     }
   }
-  return { id: `tip:recache:${sessionKey}`, kind: 'recache', title: `This message re-cached ${tokens(turn.cacheWrite)} tokens`, body: recacheBody(turn, cost) }
+  return { id: `tip:recache:${sessionKey}`, kind: 'recache', title: `This message re-cached ${tokenCount(turn.cacheWrite)} tokens`, body: recacheBody(turn, cost) }
 }
 
 type IdleFacts = {
@@ -174,7 +174,7 @@ export const expiredTip = (idle: IdleFacts): Tip | null => {
   return {
     id: `tip:expired:${idle.sessionKey}:${idle.answeredAt}`,
     kind: 'expired',
-    title: `Your next message will re-cache ${tokens(idle.context)} tokens`,
+    title: `Your next message will re-cache ${tokenCount(idle.context)} tokens`,
     body: `The prompt cache lasts ${ttlText(idle.ttl)}, and Claude last answered ${answered}, so the next message writes the whole conversation to the cache again. Starting something new? /clear costs nothing. Carrying on? /compact first, so the messages after it carry a summary instead.`
   }
 }
@@ -186,7 +186,7 @@ export const warmCompactTip = (idle: Omit<IdleFacts, 'idleSeconds'>): Tip | null
     id: `tip:warm-compact:${idle.sessionKey}:${idle.answeredAt}`,
     kind: 'warm-compact',
     title: `The prompt cache expires at ${clockTime(idle.answeredAt + idle.ttl.seconds * 1000)}`,
-    body: `Stepping away? Compacting now, while the cache is warm, costs little and leaves a short summary to carry on from. Once it expires, the next message writes all ${tokens(idle.context)} tokens to the cache again.`,
+    body: `Stepping away? Compacting now, while the cache is warm, costs little and leaves a short summary to carry on from. Once it expires, the next message writes all ${tokenCount(idle.context)} tokens to the cache again.`,
     action: 'compact'
   }
 }

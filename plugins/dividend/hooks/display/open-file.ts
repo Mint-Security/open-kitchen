@@ -14,11 +14,7 @@ export const isWindowsPath = (path: string): boolean => /^[A-Za-z]:[\\/]/.test(p
 
 // Explorer reads an unquoted comma as a separator, and an argument is quoted only when it holds a
 // space; Windows drops a trailing one from the path, so a comma path gets one.
-const forExplorer = (path: string): string => {
+export const forExplorer = (path: string): string => {
   const backslashed = path.replace(/\//g, '\\')
   return backslashed.includes(',') ? `${backslashed} ` : backslashed
 }
-
-// The system's own opener, with the file as its one argument.
-export const openerArgv = (path: string, isMac: boolean): string[] =>
-  isWindowsPath(path) ? ['explorer.exe', forExplorer(path)] : isMac ? ['open', '-t', path] : ['xdg-open', path]

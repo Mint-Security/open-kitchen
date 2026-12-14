@@ -1,6 +1,6 @@
 // How figures read in a tip: the way people say them. Pure functions, no `$`.
 
-export const tokens = (n: number): string =>
+export const tokenCount = (n: number): string =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`
 
 export const usd = (n: number): string => `$${n.toFixed(2)}`

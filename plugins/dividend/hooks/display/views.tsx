@@ -8,7 +8,7 @@ import { askFor } from '../tips/asks'
 import { tipKindOf } from '../tips/kinds'
 import { CACHE_EXPIRY_ACTIONS, KEEP_ALIVES_IN_A_ROW } from '../tips/cache'
 import type { CacheExpiryAction } from '../tips/cache'
-import { keyOf, tokens } from './format'
+import { keyOf, tokenCount } from './format'
 import { LESSON_TOPICS, lessonOf } from './lessons'
 import type { LessonTopic } from './lessons'
 import { CARD_TITLE } from './rows'
@@ -94,7 +94,7 @@ export const paneView = (
 ) => {
   const cache = seen ? cacheRow(seen) : null
   const scopes = seen ? instructionScopes(seen) : []
-  const width = labelWidth(['Instruction files', 'Prompt cache', ...scopes.map(scope => `  ${scope.name} ${tokens(scope.tokens)}`)])
+  const width = labelWidth(['Instruction files', 'Prompt cache', ...scopes.map(scope => `  ${scope.name} ${tokenCount(scope.tokens)}`)])
   const lesson = openLesson ? lessonOf(openLesson) : null
   const newestFirst = [...all].reverse()
 
@@ -106,16 +106,16 @@ export const paneView = (
           {rowsTree({ Box, Text }, cache ? [cache] : [], width, isNarrow)}
           {seen.memoryTokens !== null && (
             <Box flexDirection="column">
-              {rowsTree({ Box, Text }, [{ label: 'Instruction files', value: `${tokens(seen.memoryTokens)} tokens` }], width, isNarrow)}
+              {rowsTree({ Box, Text }, [{ label: 'Instruction files', value: `${tokenCount(seen.memoryTokens)} tokens` }], width, isNarrow)}
               <Box flexDirection="column" rowGap={1} marginTop={1}>
               {scopes.map(scope => (
                 <Box key={`dividend-scope-${scope.name}`} flexDirection={isNarrow ? 'column' : 'row'}>
                   <Box {...(isNarrow ? {} : { width, flexShrink: 0 })}>
-                    <Text dimColor>{`${isNarrow ? '' : '  '}${scope.name} ${tokens(scope.tokens)}`}</Text>
+                    <Text dimColor>{`${isNarrow ? '' : '  '}${scope.name} ${tokenCount(scope.tokens)}`}</Text>
                   </Box>
                   <Box columnGap={2} rowGap={1} flexWrap="wrap" flexShrink={1}>
                     {scope.files.map(file => (
-                      <Button key={`dividend-open-${keyOf(file.path)}`} label={`${file.name} ${tokens(file.tokens)}`} onPress={() => act.openFile(file.path)} />
+                      <Button key={`dividend-open-${keyOf(file.path)}`} label={`${file.name} ${tokenCount(file.tokens)}`} onPress={() => act.openFile(file.path)} />
                     ))}
                   </Box>
                 </Box>
