@@ -1,7 +1,8 @@
 // How figures read in a tip: the way people say them. Pure functions, no `$`.
 
+// The thresholds sit where the rounding rolls over, so no count reads 10.0k or 1000k.
 export const tokenCount = (n: number): string =>
-  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`
+  n >= 999_500 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 9950 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`
 
 export const usd = (n: number): string => `$${n.toFixed(2)}`
 
