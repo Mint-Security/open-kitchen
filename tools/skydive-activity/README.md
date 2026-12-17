@@ -18,7 +18,7 @@ This builds a universal app, installs it in `~/Applications` and opens it. The b
 
 - **Summaries** are Skydive’s saved descriptions of requests. A spoken summary can differ from the words you said. An untitled task can show a short request preview.
 - **Groups** start with a visible task or after at least ten minutes of inactivity. Follow-ups that Skydive marks as hidden appear in the same group until then. Timing can group unrelated requests together.
-- **Commands, results and reasoning** count linked, unexpired history entries by type. One command can have several results. The viewer does not decrypt their contents or verify whether an action succeeded.
+- **Commands, observations and reasoning** count linked, unexpired history entries by type. The viewer labels `command_result` entries as observations. These descriptions are inferred from activity patterns. The entries are encrypted, so the viewer cannot confirm individual actions or observations.
 
 The viewer reads `~/Library/Application Support/com.openai.sky.dive/Tasks/*/primary.sqlite3` in read-only mode. It sends nothing over the network. History can be incomplete if Skydive changes its database format or expires entries.
 

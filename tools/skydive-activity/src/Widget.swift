@@ -3,12 +3,12 @@ import SwiftUI
 let ink = Color(red: 0.035, green: 0.133, blue: 0.122)
 let leaf = Color(red: 0.51, green: 0.95, blue: 0.74)
 let colors = [leaf, Color(red: 1, green: 0.73, blue: 0.83), Color(red: 0.69, green: 0.81, blue: 1)]
-let names = ["Commands", "Results", "Reasoning"]
+let names = ["Commands", "Observations", "Reasoning"]
 
 let explanations = [
-  "Logged instructions",
-  "Recorded feedback",
-  "Records labeled as reasoning",
+  "Instructions sent to your Mac",
+  "Feedback received from your Mac",
+  "AI processing and decision-making",
 ]
 
 private func elapsed(_ seconds: Int) -> String {
@@ -99,7 +99,11 @@ struct Trace: View {
 }
 
 private let about =
-  "Skydive saves summaries of what you asked. A new task or a 10-minute gap starts a new group. Related summaries may be grouped by time. The chart counts each linked, unexpired item once. Nothing is uploaded."
+  """
+  These descriptions are inferred from Skydive’s activity patterns. The underlying contents are encrypted, so individual actions and observations cannot be confirmed.
+
+  Skydive saves summaries of what you asked. A new task or a 10-minute gap starts a new group. Related summaries may be grouped by time. The chart counts each linked, unexpired item once. Nothing is uploaded.
+  """
 
 private struct WindowMaterial: NSViewRepresentable {
   func makeNSView(context: Context) -> NSVisualEffectView {
