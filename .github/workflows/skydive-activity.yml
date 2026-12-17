@@ -1,0 +1,42 @@
+name: Skydive Activity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/skydive-activity/**'
+      - '.github/workflows/skydive-activity.yml'
+      - '.github/workflows/skydive-activity-release.yml'
+  pull_request:
+    paths:
+      - 'tools/skydive-activity/**'
+      - '.github/workflows/skydive-activity.yml'
+      - '.github/workflows/skydive-activity-release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/skydive-activity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test history and click capture with fixtures
+        run: ./test.sh
+      - name: Build and check both architectures
+        run: |
+          ./build.sh
+          lipo "build/Skydive Activity.app/Contents/MacOS/SkydiveActivity" -verify_arch arm64
+          lipo "build/Skydive Activity.app/Contents/MacOS/SkydiveActivity" -verify_arch x86_64
+      - name: Check the release archive and installer
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw -o - resources/Info.plist)
+          ./package.sh "skydive-activity--v$version"
+          cd build/release
+          shasum -a 256 -c SHA256SUMS

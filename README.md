@@ -31,6 +31,10 @@ These plugins run inside Claude Code with your permissions, so each one's README
 
 Transcripts are shared as they are, tool output and any secret in it included, with everyone on the team. Read [what it shares](commonmind/README.md) and [what it can do](SECURITY.md#what-commonmind-can-do) before you set up a team.
 
+## Skydive Activity
+
+[Skydive Activity](tools/skydive-activity) is a standalone Mac app for reviewing what OpenAI’s Skydive recorded on your machine. See saved summaries alongside a timeline of activity. With Accessibility enabled, you can also see which controls Skydive clicked while the viewer was running. [Try the synthetic demo](https://skydive-mint.pages.dev/) or [build it locally](tools/skydive-activity#install-from-source).
+
 ## Desktop mod UX testing
 
 [Mod UX Lab](tools/mod-ux/README.md) is an experimental harness that tests Claude Desktop mods with a tester agent, screen recordings, observable checks and a separate UX critic. `npm run mod-ux -- demo` runs a synthetic demo with no desktop permissions or model calls; `npm run mod-ux -- try plugins/dividend/ux-evals/pane.json` runs a scenario in the real app (it uses your pointer, so hands off until it prints a result).
