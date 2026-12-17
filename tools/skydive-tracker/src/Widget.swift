@@ -200,6 +200,7 @@ private extension AnyTransition {
 }
 
 struct Widget: View {
+  @Environment(\.colorScheme) private var colorScheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ObservedObject var model: Model
   var isPopover = false
@@ -350,22 +351,34 @@ struct Widget: View {
       }
       if !isPopover { Spacer(minLength: 0) }
       ClickStatus(session: model.session, options: $ui.options)
-      if let item = current {
-        let open = ui.expanded == item.id
-        Button {
-          togglePanel {
-            ui.expanded = open ? nil : item.id
-          }
-        } label: {
-          Label(
-            open ? "Hide details" : "Show summaries & clicks",
-            systemImage: open ? "chevron.left" : "chevron.right"
+      HStack {
+        if let item = current {
+          let open = ui.expanded == item.id
+          Button {
+            togglePanel {
+              ui.expanded = open ? nil : item.id
+            }
+          } label: {
+            Label(
+              open ? "Hide details" : "Show summaries & clicks",
+              systemImage: open ? "chevron.left" : "chevron.right"
+            )
+            .font(.system(size: 13, weight: .medium)).padding(.horizontal, 14).padding(.vertical, 8)
+            .foregroundStyle(ink).background(leaf, in: Capsule())
+          }.buttonStyle(.plain).help(
+            open ? "Close the details panel" : "See what you asked and where Skydive clicked"
           )
-          .font(.system(size: 13, weight: .medium)).padding(.horizontal, 14).padding(.vertical, 8)
-          .foregroundStyle(ink).background(leaf, in: Capsule())
-        }.buttonStyle(.plain).help(
-          open ? "Close the details panel" : "See what you asked and where Skydive clicked"
-        )
+        }
+        Spacer()
+        if let wordmark = NSImage(named: "Mint") {
+          Image(nsImage: wordmark)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 58, height: 18)
+            .foregroundStyle(colorScheme == .dark ? leaf : ink)
+            .accessibilityLabel("Mint")
+        }
       }
     }
     .padding([.horizontal, .bottom], 20)

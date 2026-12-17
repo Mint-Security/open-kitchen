@@ -16,6 +16,7 @@ ditto -x -k "$work/$archive" "$work/check"
 bundle="$work/check/$app"
 cmp resources/Info.plist "$bundle/Contents/Info.plist"
 cmp resources/Tracker.icns "$bundle/Contents/Resources/Tracker.icns"
+cmp resources/Mint.svg "$bundle/Contents/Resources/Mint.svg"
 codesign --verify --strict --deep "$bundle"
 for arch in arm64 x86_64; do
   lipo "$bundle/Contents/MacOS/SkydiveTracker" -verify_arch "$arch"
