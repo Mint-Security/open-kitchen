@@ -40,11 +40,11 @@ Commonmind is not a plugin. It is a program you install and run yourself, and no
 
 More in [commonmind/README.md](commonmind/README.md) and [its operations guide](commonmind/docs/operations.md#exclusions-and-deletion).
 
-## What Skydive Activity can see
+## What Skydive Tracker can see
 
-[Skydive Activity](tools/skydive-activity) opens Skydive’s local task databases read-only. Saved summaries and task titles can contain private information. The viewer makes no network requests.
+[Skydive Tracker](tools/skydive-tracker) opens Skydive’s local task databases read-only. Saved summaries and task titles can contain private information. The viewer makes no network requests.
 
-With macOS Accessibility permission, the viewer listens for left clicks across apps during Skydive activity. It checks the sender’s process, bundle ID and executable path before looking up a control’s role and label. Labels can reveal private text. The viewer keeps up to 100 clicks in memory until you clear them or quit. Click attribution and timing are best estimates. See [what the viewer records](tools/skydive-activity#optional-click-capture).
+With macOS Accessibility permission, the viewer listens for left clicks across apps during Skydive activity. It checks the sender’s process, bundle ID and executable path before looking up a control’s role and label. Labels can reveal private text. The viewer keeps up to 100 clicks in memory until you clear them or quit. Click attribution and timing are best estimates. See [what the viewer records](tools/skydive-tracker#optional-click-capture).
 
 ## Updates
 

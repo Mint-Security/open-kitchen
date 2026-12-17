@@ -1,4 +1,4 @@
-# Skydive Activity
+# Skydive Tracker
 
 See what OpenAI’s Skydive recorded on your Mac. Search for a session in the sidebar and select it to see its timeline, then open **Show summaries & clicks** to see the saved requests and any clicks the viewer observed.
 
@@ -9,10 +9,10 @@ See what OpenAI’s Skydive recorded on your Mac. Search for a session in the si
 You need macOS 14 or later, Apple silicon or Intel, and Apple’s Command Line Tools. Run `xcode-select --install` if you need the tools. From the repository root, run
 
 ```sh
-./tools/skydive-activity/install.sh
+./tools/skydive-tracker/install.sh
 ```
 
-This builds a universal app, installs it in `~/Applications` and opens it. The build is ad hoc signed and has no Apple notarization. To replace an existing copy, quit the viewer and move that copy aside first. To uninstall, quit and move **Skydive Activity.app** to Trash. Your Skydive history stays in place.
+This builds a universal app, installs it in `~/Applications` and opens it. The build is ad hoc signed and has no Apple notarization. If you have an older copy, including **Skydive Activity.app**, quit it and move it out of `~/Applications` first. Both names use the same bundle identifier to preserve preferences. To uninstall, quit and move **Skydive Tracker.app** to Trash. Your Skydive history stays in place.
 
 ## Reading a task
 
@@ -24,17 +24,17 @@ The viewer reads `~/Library/Application Support/com.openai.sky.dive/Tasks/*/prim
 
 ## Optional click capture
 
-Saved history works without extra permissions. For live clicks, choose **Allow Accessibility** and enable **Skydive Activity** in System Settings → Privacy & Security → Accessibility. You may need to grant access again after rebuilding.
+Saved history works without extra permissions. For live clicks, choose **Allow Accessibility** and enable **Skydive Tracker** in System Settings → Privacy & Security → Accessibility. You may need to grant access again after rebuilding.
 
 **Clicks enabled** means the viewer is ready. **Listening** means it is watching for left clicks from Skydive or its helper across apps. Listening ends 60 seconds after the latest request activity or detected Skydive click.
 
 The viewer matches clicks to summaries by time. It can miss clicks or assign one to the wrong request. Some apps provide only a control type. The viewer reads control titles or descriptions, which can contain private information. It does not record keystrokes, field values or screenshots.
 
-Use the status row to pause capture or clear the last 100 clicks held in memory. Closing the window leaves the viewer running. Right-click the menu bar icon and choose **Quit Skydive Activity** to stop it and discard the clicks.
+Use the status row to pause capture or clear the last 100 clicks held in memory. Closing the window leaves the viewer running. Right-click the menu bar icon and choose **Quit Skydive Tracker** to stop it and discard the clicks.
 
 ## Development
 
-From this directory, run `./test.sh` for the synthetic history and click tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Activity.app` without installing or launching it.
+From this directory, run `./test.sh` for the synthetic history and click tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Tracker.app` without installing or launching it.
 
 ## License
 
@@ -42,12 +42,12 @@ From this directory, run `./test.sh` for the synthetic history and click tests. 
 
 ## Release builds
 
-A maintainer can tag a merged commit with `skydive-activity--v<version>` matching `resources/Info.plist`. The release workflow tests and builds both architectures, checks the unpacked app, and publishes a ZIP, checksums and an installer with that ZIP’s SHA-256 embedded. The installer needs no compiler. It verifies the download and bundle before opening the app and leaves a different installed copy untouched.
+A maintainer can tag a merged commit with `skydive-tracker--v<version>` matching `resources/Info.plist`. The release workflow tests and builds both architectures, checks the unpacked app, and publishes a ZIP, checksums and an installer with that ZIP’s SHA-256 embedded. The installer needs no compiler. It verifies the download and bundle before opening the app and leaves a different installed copy untouched.
 
 To check a downloaded ZIP independently with the GitHub CLI, run this command in the download folder for version 0.8.0.
 
 ```sh
-gh attestation verify Skydive-Activity-Mac.zip --repo Mint-Security/open-kitchen --source-ref refs/tags/skydive-activity--v0.8.0 --signer-workflow Mint-Security/open-kitchen/.github/workflows/skydive-activity-release.yml --deny-self-hosted-runners
+gh attestation verify Skydive-Tracker-Mac.zip --repo Mint-Security/open-kitchen --source-ref refs/tags/skydive-tracker--v0.8.0 --signer-workflow Mint-Security/open-kitchen/.github/workflows/skydive-tracker-release.yml --deny-self-hosted-runners
 ```
 
 This checks the build’s origin. Apple has not notarized the app.

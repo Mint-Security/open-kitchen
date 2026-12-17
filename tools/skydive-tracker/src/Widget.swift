@@ -482,7 +482,7 @@ private struct ClickStatus: View {
     .accessibilityLabel(session.state.title + ", " + session.detail)
     .help(
       session.state == .permission
-        ? "Allow Skydive Activity in System Settings → Privacy & Security → Accessibility. Saved requests and chart counts work without this permission."
+        ? "Allow Skydive Tracker in System Settings → Privacy & Security → Accessibility. Saved requests and chart counts work without this permission."
         : "Click capture settings and status"
     )
     .popover(isPresented: $options) {
