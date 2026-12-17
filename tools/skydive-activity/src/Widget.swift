@@ -112,13 +112,17 @@ private struct WindowMaterial: NSViewRepresentable {
   func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
 
+private final class SessionFilter: ObservableObject {
+  @Published var search = ""
+}
+
 private struct SessionSidebar: View {
   let entries: [TaskHistory]
   @Binding var selection: String?
-  @State private var search = ""
+  @StateObject private var filter = SessionFilter()
 
   var body: some View {
-    let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+    let query = filter.search.trimmingCharacters(in: .whitespacesAndNewlines)
     let matches = entries.filter { query.isEmpty || $0.displayTitle.localizedCaseInsensitiveContains(query) }
     let days = Dictionary(grouping: matches) {
       Calendar.current.startOfDay(for: Date(timeIntervalSince1970: $0.latest.key.created))
@@ -126,9 +130,9 @@ private struct SessionSidebar: View {
     VStack(spacing: 8) {
       HStack {
         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-        TextField("Search sessions", text: $search).textFieldStyle(.plain)
-        if !search.isEmpty {
-          Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
+        TextField("Search sessions", text: $filter.search).textFieldStyle(.plain)
+        if !filter.search.isEmpty {
+          Button { filter.search = "" } label: { Image(systemName: "xmark.circle.fill") }
             .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Clear search")
         }
       }
@@ -195,8 +199,6 @@ struct Widget: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ObservedObject var model: Model
   var isPopover = false
-  @State private var summaryWidth: CGFloat = 390
-  @State private var resizing = false
   @AppStorage("showSessionSidebar") private var showSidebar = true
   private var sidebarVisible: Bool { !isPopover && showSidebar }
   @StateObject private var ui = Controls()
@@ -221,9 +223,9 @@ struct Widget: View {
       }
       summary
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-          if !resizing { summaryWidth = width }
+          if !ui.resizing { ui.summaryWidth = width }
         }
-        .frame(width: resizing ? summaryWidth : nil)
+        .frame(width: ui.resizing ? ui.summaryWidth : nil)
       if let item = current, ui.expanded == item.id {
         HStack(spacing: 0) {
           Divider().opacity(0.65)
@@ -249,9 +251,9 @@ struct Widget: View {
 
   // Keep the chart at its user-selected width while the window grows or shrinks.
   private func togglePanel(_ change: () -> Void) {
-    resizing = !isPopover
+    ui.resizing = !isPopover
     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28), change) {
-      resizing = false
+      ui.resizing = false
     }
   }
 
@@ -421,6 +423,8 @@ final class Hover: ObservableObject {
   @Published var cursor: Int?
 }
 final class Controls: ObservableObject {
+  @Published var summaryWidth: CGFloat = 390
+  @Published var resizing = false
   @Published var help = false
   @Published var options = false
   @Published var expanded: String?
