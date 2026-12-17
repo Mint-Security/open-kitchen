@@ -16,6 +16,7 @@ ditto -x -k "$work/$archive" "$work/check"
 bundle="$work/check/$app"
 cmp resources/Info.plist "$bundle/Contents/Info.plist"
 cmp resources/Tracker.icns "$bundle/Contents/Resources/Tracker.icns"
+cmp resources/Mint.svg "$bundle/Contents/Resources/Mint.svg"
 codesign --verify --strict --deep "$bundle"
 if [[ "${2:-}" == --notarized ]]; then
   codesign --verify --strict -R='anchor apple generic and identifier "local.skydiveactivity.viewer" and certificate leaf[subject.OU] = "B7FVJF5XJX" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$bundle"
