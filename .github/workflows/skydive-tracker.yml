@@ -7,11 +7,13 @@ on:
       - 'tools/skydive-tracker/**'
       - '.github/workflows/skydive-tracker.yml'
       - '.github/workflows/skydive-tracker-release.yml'
+      - '.github/workflows/skydive-tracker-sign.yml'
   pull_request:
     paths:
       - 'tools/skydive-tracker/**'
       - '.github/workflows/skydive-tracker.yml'
       - '.github/workflows/skydive-tracker-release.yml'
+      - '.github/workflows/skydive-tracker-sign.yml'
 
 permissions:
   contents: read
@@ -38,5 +40,9 @@ jobs:
         run: |
           version=$(plutil -extract CFBundleShortVersionString raw -o - resources/Info.plist)
           ./package.sh "skydive-tracker--v$version"
+          if ./package.sh "skydive-tracker--v$version" --notarized; then
+            echo "::error::An ad hoc build passed release verification"
+            exit 1
+          fi
           cd build/release
           shasum -a 256 -c SHA256SUMS

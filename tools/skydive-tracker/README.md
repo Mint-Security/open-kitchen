@@ -42,7 +42,9 @@ From this directory, run `./test.sh` for the synthetic history and click tests. 
 
 ## Release builds
 
-A maintainer can tag a merged commit with `skydive-tracker--v<version>` matching `resources/Info.plist`. The release workflow tests and builds both architectures, checks the unpacked app, and publishes a ZIP, checksums and an installer with that ZIP’s SHA-256 embedded. The installer needs no compiler. It verifies the download and bundle before opening the app and leaves a different installed copy untouched.
+A maintainer tags the current main commit with `skydive-tracker--v<version>` matching `resources/Info.plist`. The release workflow tests and builds both architectures before a reviewer approves the protected signing job. That job signs the app with Developer ID, submits it to Apple, attaches the notarization ticket and verifies the app again after unpacking the final ZIP. A failed submission or verification stops publication.
+
+The one-line installer checks the ZIP digest, signing team, app identifier, version and Gatekeeper assessment before opening the app. It leaves a different installed copy untouched. Local source builds remain ad hoc signed.
 
 To check a downloaded ZIP independently with the GitHub CLI, run this command in the download folder for version 0.8.0.
 
@@ -50,4 +52,4 @@ To check a downloaded ZIP independently with the GitHub CLI, run this command in
 gh attestation verify Skydive-Tracker-Mac.zip --repo Mint-Security/open-kitchen --source-ref refs/tags/skydive-tracker--v0.8.0 --signer-workflow Mint-Security/open-kitchen/.github/workflows/skydive-tracker-release.yml --deny-self-hosted-runners
 ```
 
-This checks the build’s origin. Apple has not notarized the app.
+This checks the build’s origin. Gatekeeper checks the app’s Developer ID signature and notarization when you open the downloaded app.

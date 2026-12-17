@@ -22,14 +22,17 @@ install_viewer() {
   curl --proto '=https' --proto-redir '=https' -fsSL "$url" -o app.zip
   printf '%s  app.zip\n' "$expected" | shasum -a 256 -c -
   ditto -x -k app.zip .
-  codesign --verify --deep --strict "$app"
+  requirement='anchor apple generic and identifier "local.skydiveactivity.viewer" and certificate leaf[subject.OU] = "B7FVJF5XJX" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+  codesign --verify --deep --strict -R="$requirement" "$app"
+  spctl --assess --type execute "$app"
   test "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist")" = local.skydiveactivity.viewer
   test "$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")" = "$version"
   if [ -e "$target" ] || [ -L "$target" ]; then
     if [ -d "$target" ] && [ ! -L "$target" ] &&
        unusual=$(find "$target" ! -type d ! -type f -print -quit) && [ -z "$unusual" ] &&
        diff -qr "$app" "$target" >/dev/null &&
-       codesign --verify --deep --strict "$target"; then
+       codesign --verify --deep --strict -R="$requirement" "$target" &&
+       spctl --assess --type execute "$target"; then
       echo "Skydive Tracker $version is already installed and verified. Opening it now."
       open "$target"
       return
@@ -40,7 +43,7 @@ install_viewer() {
   mkdir -p "$HOME/Applications"
   mv -n "$app" "$HOME/Applications/"
   test ! -e "$app"
-  echo "Installed $target. This preview is not notarized by Apple."
+  echo "Installed $target."
   open "$target"
 }
 

@@ -10,25 +10,11 @@ permissions:
 jobs:
   package:
     if: github.repository == 'Mint-Security/open-kitchen'
-    runs-on: macos-15
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Package a tested commit from main
-        working-directory: tools/skydive-tracker
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          ./test.sh
-          ./build.sh
-          ./package.sh "$GITHUB_REF_NAME"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: skydive-tracker
-          path: tools/skydive-tracker/build/release/
-          if-no-files-found: error
+    permissions:
+      contents: read
+      id-token: write
+    # AWS trusts the reusable signer from main only, even for tag-triggered releases.
+    uses: Mint-Security/open-kitchen/.github/workflows/skydive-tracker-sign.yml@main
 
   publish:
     needs: package
@@ -56,4 +42,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" Skydive-Tracker-Mac.zip SHA256SUMS install-mac.sh \
             --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
             --title "Skydive Tracker ${GITHUB_REF_NAME#skydive-tracker--}" \
-            --notes "macOS 14 or later, Apple silicon and Intel. Optional click capture requires Accessibility. This preview is ad hoc signed and has not been notarized by Apple. macOS may block it."
+            --notes "macOS 14 or later, Apple silicon and Intel. Optional click capture requires Accessibility. Signed with Developer ID and notarized by Apple."
