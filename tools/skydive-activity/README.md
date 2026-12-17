@@ -1,0 +1,41 @@
+# Skydive Activity
+
+See what OpenAI’s Skydive recorded on your Mac. Search for a session in the sidebar and select it to see its timeline, then open **Show summaries & clicks** to see the saved requests and any clicks the viewer observed.
+
+[Try the synthetic demo](https://skydive-mint.pages.dev/). The demo runs without access to your Mac’s activity.
+
+## Install from source
+
+You need macOS 14 or later, Apple silicon or Intel, and Apple’s Command Line Tools. Run `xcode-select --install` if you need the tools. From the repository root, run
+
+```sh
+./tools/skydive-activity/install.sh
+```
+
+This builds a universal app, installs it in `~/Applications` and opens it. The build is ad hoc signed and has no Apple notarization. To replace an existing copy, quit the viewer and move that copy aside first. To uninstall, quit and move **Skydive Activity.app** to Trash. Your Skydive history stays in place.
+
+## Reading a task
+
+- **Summaries** are Skydive’s saved descriptions of requests. A spoken summary can differ from the words you said. An untitled task can show a short request preview.
+- **Groups** start with a visible task or after at least ten minutes of inactivity. Follow-ups that Skydive marks as hidden appear in the same group until then. Timing can group unrelated requests together.
+- **Commands, results and reasoning** count linked, unexpired history entries by type. One command can have several results. The viewer does not decrypt their contents or verify whether an action succeeded.
+
+The viewer reads `~/Library/Application Support/com.openai.sky.dive/Tasks/*/primary.sqlite3` in read-only mode. It sends nothing over the network. History can be incomplete if Skydive changes its database format or expires entries.
+
+## Optional click capture
+
+Saved history works without extra permissions. For live clicks, choose **Allow Accessibility** and enable **Skydive Activity** in System Settings → Privacy & Security → Accessibility. You may need to grant access again after rebuilding.
+
+**Clicks enabled** means the viewer is ready. **Listening** means it is watching for left clicks from Skydive or its helper across apps. Listening ends 60 seconds after the latest request activity or detected Skydive click.
+
+The viewer matches clicks to summaries by time. It can miss clicks or assign one to the wrong request. Some apps provide only a control type. The viewer reads control titles or descriptions, which can contain private information. It does not record keystrokes, field values or screenshots.
+
+Use the status row to pause capture or clear the last 100 clicks held in memory. Closing the window leaves the viewer running. Right-click the menu bar icon and choose **Quit Skydive Activity** to stop it and discard the clicks.
+
+## Development
+
+From this directory, run `./test.sh` for the synthetic history and click tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Activity.app` without installing or launching it.
+
+## License
+
+[Apache-2.0](../../LICENSE)

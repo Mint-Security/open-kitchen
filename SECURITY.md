@@ -40,6 +40,12 @@ Commonmind is not a plugin. It is a program you install and run yourself, and no
 
 More in [commonmind/README.md](commonmind/README.md) and [its operations guide](commonmind/docs/operations.md#exclusions-and-deletion).
 
+## What Skydive Activity can see
+
+[Skydive Activity](tools/skydive-activity) opens Skydive’s local task databases read-only. Saved summaries and task titles can contain private information. The viewer makes no network requests.
+
+With macOS Accessibility permission, the viewer listens for left clicks across apps during Skydive activity. It checks the sender’s process, bundle ID and executable path before looking up a control’s role and label. Labels can reveal private text. The viewer keeps up to 100 clicks in memory until you clear them or quit. Click attribution and timing are best estimates. See [what the viewer records](tools/skydive-activity#optional-click-capture).
+
 ## Updates
 
 Auto-update is off by default for this marketplace, so an installed copy changes only when you update it. To stay on a reviewed release, add the marketplace pinned to a release tag, for example `claude plugin marketplace add Mint-Security/open-kitchen#dividend--v0.1.0`. Each plugin's releases are tagged `<plugin>--v<version>`.
