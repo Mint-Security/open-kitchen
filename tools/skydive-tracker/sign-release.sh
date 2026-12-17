@@ -5,10 +5,16 @@ umask 077
 [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${GITHUB_ACTIONS:-}" == true ]] || exit 1
 
 : "${SIGNING_SECRET_ID:?Missing signing credential reference}"
+: "${SIGNING_CERT_SHA256:?Missing signing certificate fingerprint}"
 : "${ASC_KEY_ID:?Missing App Store Connect key ID}"
 : "${ASC_ISSUER_ID:?Missing App Store Connect issuer ID}"
 : "${ASC_PRIVATE_KEY:?Missing App Store Connect private key}"
 team=B7FVJF5XJX
+expected_cert=$(printf '%s' "$SIGNING_CERT_SHA256" | tr -d ': ' | tr '[:lower:]' '[:upper:]')
+[[ "$expected_cert" =~ ^[0-9A-F]{64}$ ]] || {
+  echo "The configured signing certificate fingerprint is not a SHA-256 digest." >&2
+  exit 1
+}
 app="build/Skydive Tracker.app"
 work=$(mktemp -d)
 keychain="$work/release.keychain-db"
@@ -52,6 +58,13 @@ identity=$(security find-identity -v -p codesigning "$keychain" |
   awk -v team="$team" '/Developer ID Application:/ && index($0, "(" team ")") {print $2}')
 [[ "$identity" =~ ^[0-9A-Fa-f]{40}$ ]] || {
   echo "Expected one valid Developer ID Application identity for the release team." >&2
+  exit 1
+}
+imported_cert=$(security find-certificate -a -Z "$keychain" |
+  awk -v identity="$identity" '/^SHA-256 hash:/ {sha256 = $3}
+    /^SHA-1 hash:/ && toupper($3) == toupper(identity) {print toupper(sha256)}')
+[[ "$imported_cert" == "$expected_cert" ]] || {
+  echo "The imported Developer ID certificate is not the one configured for this release." >&2
   exit 1
 }
 codesign --force --timestamp --options runtime --sign "$identity" --keychain "$keychain" "$app"
