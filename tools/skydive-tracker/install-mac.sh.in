@@ -7,13 +7,18 @@ export PATH
 install_viewer() {
   version='@VERSION@'
   expected='@SHA256@'
-  app='Skydive Activity.app'
+  app='Skydive Tracker.app'
   target="$HOME/Applications/$app"
+  previous="$HOME/Applications/Skydive Activity.app"
+  if [ -e "$previous" ] || [ -L "$previous" ]; then
+    echo "Quit Skydive Activity and move $previous out of Applications before installing Skydive Tracker." >&2
+    exit 1
+  fi
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
   cd "$work"
-  url="https://github.com/Mint-Security/open-kitchen/releases/download/skydive-activity--v$version/Skydive-Activity-Mac.zip"
-  echo "Downloading Skydive Activity ${version}..."
+  url="https://github.com/Mint-Security/open-kitchen/releases/download/skydive-tracker--v$version/Skydive-Tracker-Mac.zip"
+  echo "Downloading Skydive Tracker ${version}..."
   curl --proto '=https' --proto-redir '=https' -fsSL "$url" -o app.zip
   printf '%s  app.zip\n' "$expected" | shasum -a 256 -c -
   ditto -x -k app.zip .
@@ -25,7 +30,7 @@ install_viewer() {
        unusual=$(find "$target" ! -type d ! -type f -print -quit) && [ -z "$unusual" ] &&
        diff -qr "$app" "$target" >/dev/null &&
        codesign --verify --deep --strict "$target"; then
-      echo "Skydive Activity $version is already installed and verified. Opening it now."
+      echo "Skydive Tracker $version is already installed and verified. Opening it now."
       open "$target"
       return
     fi

@@ -163,7 +163,7 @@ final class ClickWatch {
   }
 
   fileprivate var targets = [pid_t: Target]()
-  fileprivate let queue = DispatchQueue(label: "local.skydiveactivity.hit-test")
+  fileprivate let queue = DispatchQueue(label: "local.skydivetracker.hit-test")
   var until = Date.distantPast
   var received: ((ObservedClick) -> Void)?
   var active: Bool { !targets.isEmpty }

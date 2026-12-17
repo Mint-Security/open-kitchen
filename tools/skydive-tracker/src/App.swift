@@ -1,8 +1,8 @@
 import Combine
 import SwiftUI
 
-@main struct ActivityApp: App {
-  @NSApplicationDelegateAdaptor(ActivityDelegate.self) private var delegate
+@main struct TrackerApp: App {
+  @NSApplicationDelegateAdaptor(TrackerDelegate.self) private var delegate
   init() {
     // Copies opened from different folders should share a single menu bar item.
     let me = NSRunningApplication.current
@@ -19,7 +19,7 @@ import SwiftUI
   }
 
   var body: some Scene {
-    WindowGroup("Skydive Activity", id: "activity") {
+    WindowGroup("Skydive Tracker", id: "activity") {
       Widget(model: delegate.model)
         .onAppear { NSApp.activate(ignoringOtherApps: true) }
     }
@@ -31,7 +31,7 @@ import SwiftUI
 }
 
 @MainActor
-final class ActivityDelegate: NSObject, NSApplicationDelegate {
+final class TrackerDelegate: NSObject, NSApplicationDelegate {
   let model = Model()
   private var item: NSStatusItem?
   private var icon: AnyCancellable?
@@ -46,14 +46,14 @@ final class ActivityDelegate: NSObject, NSApplicationDelegate {
     button.target = self
     button.action = #selector(click(_:))
     button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-    button.toolTip = "Skydive Activity · Right-click to quit"
+    button.toolTip = "Skydive Tracker · Right-click to quit"
     icon = model.session.$state.map { state in
       if case .live = state { return true }
       return false
     }.removeDuplicates().sink { [weak button] live in
       let image = NSImage(
         systemSymbolName: live ? "cursorarrow.click" : "waveform.path.ecg",
-        accessibilityDescription: live ? "Skydive clicks live" : "Skydive Activity")
+        accessibilityDescription: live ? "Skydive clicks live" : "Skydive Tracker")
       image?.isTemplate = true
       button?.image = image
     }
@@ -66,7 +66,7 @@ final class ActivityDelegate: NSObject, NSApplicationDelegate {
       popover.close()
       let menu = NSMenu()
       menu.addItem(
-        withTitle: "Quit Skydive Activity",
+        withTitle: "Quit Skydive Tracker",
         action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
       ).target = NSApp
       menu.popUp(

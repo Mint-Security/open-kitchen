@@ -1,8 +1,8 @@
-name: Release Skydive Activity
+name: Release Skydive Tracker
 
 on:
   push:
-    tags: ['skydive-activity--v*']
+    tags: ['skydive-tracker--v*']
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Package a tested commit from main
-        working-directory: tools/skydive-activity
+        working-directory: tools/skydive-tracker
         run: |
           git merge-base --is-ancestor HEAD origin/main
           ./test.sh
@@ -26,8 +26,8 @@ jobs:
           ./package.sh "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: skydive-activity
-          path: tools/skydive-activity/build/release/
+          name: skydive-tracker
+          path: tools/skydive-tracker/build/release/
           if-no-files-found: error
 
   publish:
@@ -42,18 +42,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: skydive-activity
+          name: skydive-tracker
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
-            Skydive-Activity-Mac.zip
+            Skydive-Tracker-Mac.zip
             install-mac.sh
       - name: Publish without replacing Commonmind as the latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" Skydive-Activity-Mac.zip SHA256SUMS install-mac.sh \
+          gh release create "$GITHUB_REF_NAME" Skydive-Tracker-Mac.zip SHA256SUMS install-mac.sh \
             --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
-            --title "Skydive Activity ${GITHUB_REF_NAME#skydive-activity--}" \
+            --title "Skydive Tracker ${GITHUB_REF_NAME#skydive-tracker--}" \
             --notes "macOS 14 or later, Apple silicon and Intel. Optional click capture requires Accessibility. This preview is ad hoc signed and has not been notarized by Apple. macOS may block it."

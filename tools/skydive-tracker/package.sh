@@ -2,11 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-app="Skydive Activity.app"
-archive=Skydive-Activity-Mac.zip
+app="Skydive Tracker.app"
+archive=Skydive-Tracker-Mac.zip
 version=$(plutil -extract CFBundleShortVersionString raw -o - resources/Info.plist)
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$1" == "skydive-activity--v$version" ]] || {
-  echo "Expected tag skydive-activity--v$version" >&2
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$1" == "skydive-tracker--v$version" ]] || {
+  echo "Expected tag skydive-tracker--v$version" >&2
   exit 1
 }
 work=$(mktemp -d)
@@ -15,10 +15,10 @@ ditto -c -k --norsrc --noextattr --keepParent "build/$app" "$work/$archive"
 ditto -x -k "$work/$archive" "$work/check"
 bundle="$work/check/$app"
 cmp resources/Info.plist "$bundle/Contents/Info.plist"
-cmp resources/Activity.icns "$bundle/Contents/Resources/Activity.icns"
+cmp resources/Tracker.icns "$bundle/Contents/Resources/Tracker.icns"
 codesign --verify --strict --deep "$bundle"
 for arch in arm64 x86_64; do
-  lipo "$bundle/Contents/MacOS/SkydiveActivity" -verify_arch "$arch"
+  lipo "$bundle/Contents/MacOS/SkydiveTracker" -verify_arch "$arch"
 done
 
 digest=$(shasum -a 256 "$work/$archive" | cut -d ' ' -f1)
