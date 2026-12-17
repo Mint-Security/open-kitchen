@@ -18,7 +18,7 @@ private func elapsed(_ seconds: Int) -> String {
 }
 
 struct Trace: View {
-  var item: TaskHistory
+  let item: ActivityChart
   @StateObject private var hover = Hover()
   var body: some View {
     let bars = item.bins
@@ -102,7 +102,7 @@ private let about =
   """
   These descriptions are inferred from Skydive’s activity patterns. The underlying contents are encrypted, so individual actions and observations cannot be confirmed.
 
-  Skydive saves summaries of what you asked. A new task or a 10-minute gap starts a new group. Related summaries may be grouped by time. The chart counts each linked, unexpired item once. Nothing is uploaded.
+  Skydive saves summaries of what you asked. A new task or a 10-minute gap starts a new group. Related summaries may be grouped by time. The chart counts each linked, unexpired item once. Sharing opens a browser draft with aggregate counts and copies the chart for you to paste. Titles, summaries and clicks stay on your Mac.
   """
 
 private struct WindowMaterial: NSViewRepresentable {
@@ -263,7 +263,8 @@ struct Widget: View {
   }
 
   private var summary: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    let chart = current.flatMap { $0.events.isEmpty ? nil : ActivityChart($0) }
+    return VStack(alignment: .leading, spacing: 16) {
       HStack {
         if !isPopover {
           Button {
@@ -279,7 +280,11 @@ struct Widget: View {
           .keyboardShortcut("s", modifiers: [.control, .command])
         }
         Text("What Skydive did").font(.system(size: 25, weight: .semibold)).tracking(-0.6)
-        Spacer()
+          .lineLimit(1).minimumScaleFactor(0.8)
+        Spacer(minLength: 4)
+        if let chart {
+          ChartShare(chart: chart).id(current?.id)
+        }
         Button {
           ui.help.toggle()
         } label: {
@@ -293,41 +298,42 @@ struct Widget: View {
         }
       }
       if let item = current {
-        VStack(alignment: .leading, spacing: 6) {
-          if !sidebarVisible, entries.count > 1 || (model.timeline.lastSeen && !entries.isEmpty) {
-            Menu {
-              ForEach(entries) { entry in
-                Button {
-                  if ui.expanded == item.id { ui.expanded = entry.id }
-                  model.timeline.select(entry)
-                } label: {
-                  Text(verbatim: entry.dateLabel + "  ·  " + entry.displayTitle)
-                  if entry.id == item.id { Image(systemName: "checkmark") }
+        if !sidebarVisible || model.timeline.lastSeen {
+          VStack(alignment: .leading, spacing: 6) {
+            if entries.count > 1 || (model.timeline.lastSeen && !entries.isEmpty) {
+              Menu {
+                ForEach(entries) { entry in
+                  Button {
+                    if ui.expanded == item.id { ui.expanded = entry.id }
+                    model.timeline.select(entry)
+                  } label: {
+                    Text(verbatim: entry.dateLabel + "  ·  " + entry.displayTitle)
+                    if entry.id == item.id { Image(systemName: "checkmark") }
+                  }
+                }
+              } label: {
+                HStack {
+                  Text(verbatim: item.displayTitle).lineLimit(2).multilineTextAlignment(.leading)
+                  Spacer()
+                  Image(systemName: "chevron.up.chevron.down")
+                }.contentShape(Rectangle())
+              }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize(
+                horizontal: false, vertical: true
+              ).font(.headline)
+            } else {
+              Text(verbatim: item.displayTitle).font(.headline).lineLimit(2)
+            }
+            HStack(spacing: 5) {
+              Text(verbatim: item.dateLabel).layoutPriority(1)
+              Spacer()
+              if item.additional.isEmpty {
+                Text(verbatim: item.first.statusLabel).lineLimit(1)
+                if item.first.activated && item.first.end != nil {
+                  Text(String(format: "· %.1fs", item.duration)).monospacedDigit()
                 }
               }
-            } label: {
-              HStack {
-                Text(verbatim: item.displayTitle).lineLimit(2).multilineTextAlignment(.leading)
-                Spacer()
-                Image(systemName: "chevron.up.chevron.down")
-              }.contentShape(Rectangle())
-            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize(
-              horizontal: false, vertical: true
-            ).font(.headline)
-          } else {
-            Text(verbatim: item.displayTitle).font(.headline).lineLimit(2)
+            }.font(.system(size: 12)).foregroundStyle(.secondary)
           }
-          HStack(spacing: 5) {
-            Text(verbatim: item.dateLabel).layoutPriority(1)
-            Spacer()
-            if item.additional.isEmpty {
-              Text(verbatim: item.first.statusLabel).lineLimit(1)
-              if item.first.activated && item.first.end != nil {
-                Text(String(format: "· %.1fs", item.duration)).monospacedDigit()
-              }
-
-            }
-          }.font(.system(size: 12)).foregroundStyle(.secondary)
         }
         if model.timeline.lastSeen {
           Label("Last seen · Task unavailable on refresh", systemImage: "clock.arrow.circlepath")
@@ -337,10 +343,11 @@ struct Widget: View {
           Label("No activation time recorded", systemImage: "clock").font(.callout).foregroundStyle(
             .secondary)
         }
-        if item.events.isEmpty {
-          Text("No linked activity records available.").font(.callout)
+        if let chart {
+          Trace(item: chart).id(item.id)
+            .onDrag { chart.dragImage() }
         } else {
-          Trace(item: item).id(item.id)
+          Text("No linked activity records available.").font(.callout)
         }
       }
       if !model.snapshot.message.isEmpty {

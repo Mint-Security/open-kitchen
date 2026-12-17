@@ -2,7 +2,7 @@
 
 See what OpenAI’s Skydive recorded on your Mac. Search for a session in the sidebar and select it to see its timeline, then open **Show summaries & clicks** to see the saved requests and any clicks the viewer observed.
 
-[Try the synthetic demo](https://skydive-mint.pages.dev/). The demo runs without access to your Mac’s activity.
+[Try the synthetic demo](https://skydive.mint.security/). The demo runs without access to your Mac’s activity.
 
 ## Install from source
 
@@ -20,7 +20,13 @@ This builds a universal app, installs it in `~/Applications` and opens it. The b
 - **Groups** start with a visible task or after at least ten minutes of inactivity. Follow-ups that Skydive marks as hidden appear in the same group until then. Timing can group unrelated requests together.
 - **Commands, observations and reasoning** count linked, unexpired history entries by type. The viewer labels `command_result` entries as observations. These descriptions are inferred from activity patterns. The entries are encrypted, so the viewer cannot confirm individual actions or observations.
 
-The viewer reads `~/Library/Application Support/com.openai.sky.dive/Tasks/*/primary.sqlite3` in read-only mode. It sends nothing over the network. History can be incomplete if Skydive changes its database format or expires entries.
+The viewer reads `~/Library/Application Support/com.openai.sky.dive/Tasks/*/primary.sqlite3` in read-only mode. Activity stays local unless you choose to share it. History can be incomplete if Skydive changes its database format or expires entries.
+
+## Sharing a chart
+
+Use the share button beside the info button to copy or save the chart as a PNG, copy a caption, or open a LinkedIn or X draft. You can also drag the chart into another app.
+
+Choosing a social network sends the caption to that site through your browser and copies the PNG to your clipboard. Paste the image with ⌘V and review the draft before posting. The caption includes event and command totals and a link to the viewer. The image shows the full session’s relative timeline and counts, even if you hovered over one bar. Both omit session titles, dates, summaries and click details.
 
 ## Optional click capture
 
@@ -34,7 +40,7 @@ Use the status row to pause capture or clear the last 100 clicks held in memory.
 
 ## Development
 
-From this directory, run `./test.sh` for the synthetic history and click tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Tracker.app` without installing or launching it.
+From this directory, run `./test.sh` for the synthetic history, click and sharing tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Tracker.app` without installing or launching it.
 
 ## License
 
@@ -46,10 +52,10 @@ A maintainer tags the current main commit with `skydive-tracker--v<version>` mat
 
 The one-line installer checks the ZIP digest, signing team, app identifier, version and Gatekeeper assessment before opening the app. It leaves a different installed copy untouched. Local source builds remain ad hoc signed.
 
-To check a downloaded ZIP independently with the GitHub CLI, run this command in the download folder for version 0.8.1.
+To check a downloaded ZIP independently with the GitHub CLI, run this command in the download folder for version 0.8.2.
 
 ```sh
-gh attestation verify Skydive-Tracker-Mac.zip --repo Mint-Security/open-kitchen --source-ref refs/tags/skydive-tracker--v0.8.1 --signer-workflow Mint-Security/open-kitchen/.github/workflows/skydive-tracker-release.yml --deny-self-hosted-runners
+gh attestation verify Skydive-Tracker-Mac.zip --repo Mint-Security/open-kitchen --source-ref refs/tags/skydive-tracker--v0.8.2 --signer-workflow Mint-Security/open-kitchen/.github/workflows/skydive-tracker-release.yml --deny-self-hosted-runners
 ```
 
 This checks the build’s origin. Gatekeeper checks the app’s Developer ID signature and notarization when you open the downloaded app.
