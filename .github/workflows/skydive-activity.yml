@@ -6,10 +6,12 @@ on:
     paths:
       - 'tools/skydive-activity/**'
       - '.github/workflows/skydive-activity.yml'
+      - '.github/workflows/skydive-activity-release.yml'
   pull_request:
     paths:
       - 'tools/skydive-activity/**'
       - '.github/workflows/skydive-activity.yml'
+      - '.github/workflows/skydive-activity-release.yml'
 
 permissions:
   contents: read
@@ -32,3 +34,9 @@ jobs:
           ./build.sh
           lipo "build/Skydive Activity.app/Contents/MacOS/SkydiveActivity" -verify_arch arm64
           lipo "build/Skydive Activity.app/Contents/MacOS/SkydiveActivity" -verify_arch x86_64
+      - name: Check the release archive and installer
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw -o - resources/Info.plist)
+          ./package.sh "skydive-activity--v$version"
+          cd build/release
+          shasum -a 256 -c SHA256SUMS

@@ -7,7 +7,7 @@
 <key>CFBundleDisplayName</key><string>Skydive Activity</string>
 <key>CFBundleIconFile</key><string>Activity</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.7.8</string>
-<key>CFBundleVersion</key><string>23</string>
+<key>CFBundleShortVersionString</key><string>0.8.0</string>
+<key>CFBundleVersion</key><string>24</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 </dict></plist>

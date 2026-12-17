@@ -1,0 +1,42 @@
+#!/bin/sh
+# Download only the verified ZIP for this release. No compiler or admin access needed.
+set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+install_viewer() {
+  version='@VERSION@'
+  expected='@SHA256@'
+  app='Skydive Activity.app'
+  target="$HOME/Applications/$app"
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  cd "$work"
+  url="https://github.com/Mint-Security/open-kitchen/releases/download/skydive-activity--v$version/Skydive-Activity-Mac.zip"
+  echo "Downloading Skydive Activity ${version}..."
+  curl --proto '=https' --proto-redir '=https' -fsSL "$url" -o app.zip
+  printf '%s  app.zip\n' "$expected" | shasum -a 256 -c -
+  ditto -x -k app.zip .
+  codesign --verify --deep --strict "$app"
+  test "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist")" = local.skydiveactivity.viewer
+  test "$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")" = "$version"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    if [ -d "$target" ] && [ ! -L "$target" ] &&
+       unusual=$(find "$target" ! -type d ! -type f -print -quit) && [ -z "$unusual" ] &&
+       diff -qr "$app" "$target" >/dev/null &&
+       codesign --verify --deep --strict "$target"; then
+      echo "Skydive Activity $version is already installed and verified. Opening it now."
+      open "$target"
+      return
+    fi
+    echo "A different copy exists at $target. Quit it and move it aside in Finder before installing." >&2
+    exit 1
+  fi
+  mkdir -p "$HOME/Applications"
+  mv -n "$app" "$HOME/Applications/"
+  test ! -e "$app"
+  echo "Installed $target. This preview is not notarized by Apple."
+  open "$target"
+}
+
+install_viewer

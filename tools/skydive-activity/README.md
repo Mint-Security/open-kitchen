@@ -39,3 +39,15 @@ From this directory, run `./test.sh` for the synthetic history and click tests. 
 ## License
 
 [Apache-2.0](../../LICENSE)
+
+## Release builds
+
+A maintainer can tag a merged commit with `skydive-activity--v<version>` matching `resources/Info.plist`. The release workflow tests and builds both architectures, checks the unpacked app, and publishes a ZIP, checksums and an installer with that ZIP’s SHA-256 embedded. The installer needs no compiler. It verifies the download and bundle before opening the app and leaves a different installed copy untouched.
+
+To check a downloaded ZIP independently with the GitHub CLI, run this command in the download folder for version 0.8.0.
+
+```sh
+gh attestation verify Skydive-Activity-Mac.zip --repo Mint-Security/open-kitchen --source-ref refs/tags/skydive-activity--v0.8.0 --signer-workflow Mint-Security/open-kitchen/.github/workflows/skydive-activity-release.yml --deny-self-hosted-runners
+```
+
+This checks the build’s origin. Apple has not notarized the app.
