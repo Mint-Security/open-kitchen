@@ -30,6 +30,7 @@ openssl pkey -in "$work/AuthKey.p8" -passin pass: -noout
 ditto -x -k build/input.zip build
 cmp resources/Info.plist "$app/Contents/Info.plist"
 cmp resources/Tracker.icns "$app/Contents/Resources/Tracker.icns"
+cmp resources/Mint.svg "$app/Contents/Resources/Mint.svg"
 codesign --verify --deep --strict "$app"
 for arch in arm64 x86_64; do
   lipo "$app/Contents/MacOS/SkydiveTracker" -verify_arch "$arch"
