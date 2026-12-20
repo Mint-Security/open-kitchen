@@ -15,9 +15,10 @@ struct Entry: Identifiable, Equatable {
   var hidden = false
   var activated = false
   var spoken = false
+  var typed = false
   var reason: String?
   var requestPreview: String?
-  var summaryLabel: String { spoken ? "Spoken summary" : "Saved request" }
+  var summaryLabel: String { spoken ? "Spoken summary" : typed ? "Typed request" : "Saved request" }
   var statusLabel: String {
     if let reason, !reason.isEmpty { return reason.capitalized }
     return status.capitalized
@@ -150,7 +151,7 @@ enum LocalHistory {
     }
     return snapshot
   }
-  private static func withDB<T>(_ file: URL, _ body: (OpaquePointer?) throws -> T) throws -> T {
+  static func withDB<T>(_ file: URL, _ body: (OpaquePointer?) throws -> T) throws -> T {
     var db: OpaquePointer?
     defer { sqlite3_close(db) }
     guard
@@ -170,7 +171,7 @@ enum LocalHistory {
         SELECT json_extract(r,'$.request') FROM
           (SELECT cast(record AS text) r FROM tasks WHERE id=?1)
         WHERE json_extract(r,'$.hidden')=?3 AND json_type(r,'$.request')='text'
-          AND coalesce(json_extract(r,'$.source')='spoken_summary',0)=?4
+          AND CASE json_extract(r,'$.source') WHEN 'spoken_summary' THEN 1 WHEN 'typed' THEN 2 ELSE 0 END=?4
           AND coalesce(json_extract(r,'$.created'),json_extract(r,'$.activated'))=?2
         """
       var stmt: OpaquePointer?
@@ -179,7 +180,7 @@ enum LocalHistory {
         sqlite3_bind_int64(stmt, 1, entry.taskID) == SQLITE_OK,
         sqlite3_bind_double(stmt, 2, entry.key.created) == SQLITE_OK,
         sqlite3_bind_int(stmt, 3, entry.hidden ? 1 : 0) == SQLITE_OK,
-        sqlite3_bind_int(stmt, 4, entry.spoken ? 1 : 0) == SQLITE_OK
+        sqlite3_bind_int(stmt, 4, entry.spoken ? 1 : entry.typed ? 2 : 0) == SQLITE_OK
       else { throw ReadError.unreadable }
       let result = sqlite3_step(stmt)
       if result == SQLITE_DONE { return nil }
@@ -205,7 +206,7 @@ enum LocalHistory {
                  json_extract(r,'$.deactivated') AS ended,
                  json_extract(r,'$.hidden') AS hidden,
                  json_extract(r,'$.activated') IS NOT NULL AS activated,
-                 json_extract(r,'$.source')='spoken_summary' AS spoken,
+                 CASE json_extract(r,'$.source') WHEN 'spoken_summary' THEN 1 WHEN 'typed' THEN 2 ELSE 0 END AS source,
                  json_extract(r,'$.reason') AS reason,
                  coalesce(json_extract(r,'$.created'),json_extract(r,'$.activated')) AS created
           FROM info WHERE json_extract(r,'$.hidden') IN (0,1)
@@ -216,7 +217,7 @@ enum LocalHistory {
             AND (h.expires_at IS NULL OR h.expires_at > unixepoch())
             AND j.type IN ('integer','text')
         )
-        SELECT t.id,t.label,t.state,t.started,t.ended,t.hidden,t.activated,t.spoken,t.reason,
+        SELECT t.id,t.label,t.state,t.started,t.ended,t.hidden,t.activated,t.source,t.reason,
                t.created,h.item,h.created,h.kind,t.preview
         FROM known t LEFT JOIN linked h ON t.id=h.task
         ORDER BY t.created,t.id
@@ -263,7 +264,7 @@ enum LocalHistory {
             status: string(2) ?? "unknown", start: start, end: end >= start ? end : nil,
             hidden: sqlite3_column_int(stmt, 5) == 1,
             activated: sqlite3_column_int(stmt, 6) == 1,
-            spoken: sqlite3_column_int(stmt, 7) == 1, reason: string(8),
+            spoken: sqlite3_column_int(stmt, 7) == 1, typed: sqlite3_column_int(stmt, 7) == 2, reason: string(8),
             requestPreview: preview.isEmpty ? nil : String(preview.prefix(80)) + (preview.count > 80 ? "…" : ""))
           let activity = max(created, entry.end ?? entry.start)
           if groups.isEmpty || !entry.hidden || created >= lastActivity + inactivityLimit {

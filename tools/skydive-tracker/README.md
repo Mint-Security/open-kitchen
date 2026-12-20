@@ -16,11 +16,19 @@ This builds a universal app, installs it in `~/Applications` and opens it. The b
 
 ## Reading a task
 
-- **Summaries** are Skydive’s saved descriptions of requests. A spoken summary can differ from the words you said. An untitled task can show a short request preview.
+- **Spoken summary** is Skydive’s description of a voice request and can differ from the words you said. **Typed request** shows the text Skydive saved. An untitled task can show a short request preview.
 - **Groups** start with a visible task or after at least ten minutes of inactivity. Follow-ups that Skydive marks as hidden appear in the same group until then. Timing can group unrelated requests together.
 - **Commands, observations and reasoning** count linked, unexpired history entries by type. The viewer labels `command_result` entries as observations. These descriptions are inferred from activity patterns. The entries are encrypted, so the viewer cannot confirm individual actions or observations.
 
 The viewer reads `~/Library/Application Support/com.openai.sky.dive/Tasks/*/primary.sqlite3` in read-only mode. Activity stays local unless you choose to share it. History can be incomplete if Skydive changes its database format or expires entries.
+
+## Mac activity
+
+The panel below the session chart shows Skydive’s active time, clicks, key presses, pointer travel, scrolls, drags, characters and words across all sessions on this Mac. **All** covers the available history. **Day** and **Hour** use the local date or hour of the selected session’s latest request. Several sessions can contribute to the same total.
+
+Tracker reads the hourly totals from `~/Library/Group Containers/2DC432GLL2.com.openai.sky.Skydive/Library/Application Support/LocalInputStatistics/activity.sqlite3` in read-only mode. macOS may ask to allow access to other apps’ data. If access is unavailable, the session chart still works. The totals stay out of shared charts and captions.
+
+See the [all-time view](screenshots/mac-activity-all.png) and [hourly view](screenshots/mac-activity-hour.png) with sample data.
 
 ## Sharing a chart
 
@@ -30,7 +38,7 @@ Choosing a social network sends the caption to that site through your browser an
 
 ## Optional click capture
 
-Saved history works without extra permissions. For live clicks, choose **Allow Accessibility** and enable **Skydive Tracker** in System Settings → Privacy & Security → Accessibility. You may need to grant access again after rebuilding.
+Saved history and hourly totals work without Accessibility. For live click labels, choose **Allow Accessibility** and enable **Skydive Tracker** in System Settings → Privacy & Security → Accessibility. You may need to grant access again after rebuilding.
 
 **Clicks enabled** means the viewer is ready. **Listening** means it is watching for left clicks from Skydive or its helper across apps. Listening ends 60 seconds after the latest request activity or detected Skydive click.
 
@@ -40,7 +48,7 @@ Use the status row to pause capture or clear the last 100 clicks held in memory.
 
 ## Development
 
-From this directory, run `./test.sh` for the synthetic history, click and sharing tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Tracker.app` without installing or launching it.
+From this directory, run `./test.sh` for the synthetic history, hourly totals, click and sharing tests. They need neither Skydive nor Accessibility access. Run `./build.sh` to create `build/Skydive Tracker.app` without installing or launching it.
 
 ## License
 
