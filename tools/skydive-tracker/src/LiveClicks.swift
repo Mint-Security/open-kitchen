@@ -89,7 +89,7 @@ final class LiveSession: ObservableObject {
     case blocked
     var title: String {
       switch self {
-      case .permission: return "Click capture off"
+      case .permission: return "Live click labels off"
       case .checking: return "Checking clicks…"
       case .unavailable: return "Click capture waiting"
       case .paused: return "Clicks paused"

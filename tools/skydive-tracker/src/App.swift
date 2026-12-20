@@ -23,7 +23,7 @@ import SwiftUI
       Widget(model: delegate.model)
         .onAppear { NSApp.activate(ignoringOtherApps: true) }
     }
-    .defaultSize(width: 620, height: 560)
+    .defaultSize(width: 690, height: 680)
     .windowResizability(.contentSize)
     .windowStyle(.hiddenTitleBar)
     .defaultPosition(.center)

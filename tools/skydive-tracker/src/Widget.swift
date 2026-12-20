@@ -102,7 +102,11 @@ private let about =
   """
   These descriptions are inferred from Skydive’s activity patterns. The underlying contents are encrypted, so individual actions and observations cannot be confirmed.
 
-  Skydive saves summaries of what you asked. A new task or a 10-minute gap starts a new group. Related summaries may be grouped by time. The chart counts each linked, unexpired item once. Sharing opens a browser draft with aggregate counts and copies the chart for you to paste. Titles, summaries and clicks stay on your Mac.
+  Skydive saves typed requests and summaries of speech. A visible task or a 10-minute gap starts a group. The chart counts each linked, unexpired item once.
+
+  Mac activity comes from Skydive’s hourly totals across all sessions. Day and Hour use the latest request in the selected session. Live click labels require Accessibility.
+
+  Sharing copies only the session chart. Mac totals, requests and click labels stay on your Mac.
   """
 
 private struct WindowMaterial: NSViewRepresentable {
@@ -264,7 +268,7 @@ struct Widget: View {
 
   private var summary: some View {
     let chart = current.flatMap { $0.events.isEmpty ? nil : ActivityChart($0) }
-    return VStack(alignment: .leading, spacing: 16) {
+    return VStack(alignment: .leading, spacing: 12) {
       HStack {
         if !isPopover {
           Button {
@@ -356,6 +360,7 @@ struct Widget: View {
       if entries.isEmpty && model.loading {
         ProgressView("Reading local history…").controlSize(.small)
       }
+      ActivityPanel(model: model, anchor: current?.latest.key.created, period: $ui.period)
       if !isPopover { Spacer(minLength: 0) }
       ClickStatus(session: model.session, options: $ui.options)
       HStack {
@@ -391,6 +396,62 @@ struct Widget: View {
     .padding([.horizontal, .bottom], 20)
     .frame(minWidth: 390, idealWidth: 390, maxWidth: isPopover ? 390 : .infinity)
     .fixedSize(horizontal: false, vertical: isPopover)
+  }
+}
+
+private struct ActivityPanel: View {
+  @ObservedObject var model: Model
+  let anchor: Double?
+  @Binding var period: InputPeriod
+  private let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .leading), count: 4)
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack {
+        Label("Mac activity", systemImage: "desktopcomputer").font(.headline)
+        Spacer()
+        if case .available = model.activity {
+          Picker("Period", selection: $period) {
+            ForEach(InputPeriod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+          }
+          .labelsHidden().pickerStyle(.segmented).controlSize(.small).frame(width: 148)
+          .help("Hour and Day follow the latest request in the selected session.")
+        }
+      }
+      switch model.activity {
+      case .loading:
+        Text("Reading Skydive’s local totals…").font(.callout).foregroundStyle(.secondary)
+      case .unavailable:
+        HStack {
+          Text("Can’t read Skydive’s hourly totals. Check app data access or run a Skydive task.")
+            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          Spacer()
+          Button("Retry") { model.refreshActivity(force: true) }.controlSize(.small)
+        }
+      case .available(let data):
+        let date = anchor.map { Date(timeIntervalSince1970: $0) } ?? Date()
+        let result = data.summary(period, at: date)
+        Text(result.label + "  ·  All sessions on this Mac")
+          .font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
+        if result.totals.isEmpty {
+          Text("No activity recorded for this period.").font(.callout).foregroundStyle(.secondary)
+        } else {
+          LazyVGrid(columns: columns, alignment: .leading, spacing: 11) {
+            ForEach(InputMetric.allCases, id: \.self) { metric in
+              VStack(alignment: .leading, spacing: 1) {
+                Text(metric.display(result.totals[metric] ?? 0))
+                  .font(.system(size: 18, weight: .semibold, design: .rounded)).monospacedDigit()
+                Text(metric.label).font(.system(size: 11)).foregroundStyle(.secondary)
+              }
+              .lineLimit(1).minimumScaleFactor(0.75).accessibilityElement(children: .combine)
+            }
+          }
+        }
+      }
+    }
+    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+    .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 15))
+    .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(.primary.opacity(0.08)))
   }
 }
 
@@ -447,6 +508,7 @@ final class Hover: ObservableObject {
   @Published var cursor: Int?
 }
 final class Controls: ObservableObject {
+  @Published var period = InputPeriod.all
   @Published var summaryWidth: CGFloat = 390
   @Published var resizing = false
   @Published var help = false
@@ -502,7 +564,7 @@ private struct ClickStatus: View {
     .accessibilityLabel(session.state.title + ", " + session.detail)
     .help(
       session.state == .permission
-        ? "Allow Skydive Tracker in System Settings → Privacy & Security → Accessibility. Saved requests and chart counts work without this permission."
+        ? "Accessibility adds labels for new clicks. Skydive’s hourly click totals work without it."
         : "Click capture settings and status"
     )
     .popover(isPresented: $options) {
