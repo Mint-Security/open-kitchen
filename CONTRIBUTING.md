@@ -13,6 +13,8 @@ claude plugin validate plugins/dividend
 claude plugin test plugins/dividend
 claude plugin validate plugins/pair
 claude plugin test plugins/pair
+claude plugin validate plugins/kitchen-rules
+node --test plugins/kitchen-rules/tests/*.test.mjs
 ```
 
 For a change to Commonmind, which is Go and has checks of its own:
@@ -62,6 +64,14 @@ The rest never touch `$`, in four folders:
 - `hooks/session/`: what the host shares of its session (`mirror.ts`), and the pairing's log and its lines (`log.ts`).
 - `hooks/pairing/`: a pairing's record, paths and invite (`room.ts`), what `/pair`'s words mean (`command.ts`), and what the status line, `/pair` and the pane say of where it stands, with the state each side tells the other (`status.ts`).
 - `hooks/display/`: the pane and the preview (`pane.tsx`), the band (`band.tsx`), and in `style/` everything that copies how Claude Code draws a conversation: a tool row (`tool-rows.ts`), and the transcript in a terminal's style or the desktop app's (`transcript.tsx`, `terminal.tsx`, `desktop.tsx`). Nothing in `style/` decides what is shared or sent; it only makes what it is given look the way Claude Code draws it.
+
+## Kitchen Rules' ground rules
+
+- It is one skill, `plugins/kitchen-rules/skills/review-memory/SKILL.md`, with no hooks and no code.
+- The shell commands in the skill are what Claude copies, so `node --test plugins/kitchen-rules/tests/*.test.mjs` runs them as written.
+- Nothing in memory changes before the person chooses, or before a backup exists.
+- "You said" is only for the person's own words. Anything else is called a guess.
+- A change to the skill runs its evals, which make real model calls and so aren't in CI: `claude plugin eval plugins/kitchen-rules --scaffold --allow-tools Bash Edit Write`.
 
 ## Commonmind's ground rules
 

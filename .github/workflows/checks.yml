@@ -27,6 +27,8 @@ jobs:
       - run: npm run lint
       - name: Test desktop UX harness (fixtures only)
         run: npm run test:mod-ux
+      - name: Test the commands in Kitchen Rules
+        run: node --test plugins/kitchen-rules/tests/*.test.mjs
 
   test:
     runs-on: ubuntu-latest
@@ -55,6 +57,7 @@ jobs:
           claude plugin validate --strict .
           claude plugin validate --strict plugins/dividend
           claude plugin validate --strict plugins/pair
+          claude plugin validate --strict plugins/kitchen-rules
       - name: Test
         run: |
           claude plugin test plugins/dividend
@@ -74,3 +77,5 @@ jobs:
           claude plugin details pair
           claude -p "/pair log" < /dev/null | tee pair.txt
           grep -q "pair: Not paired." pair.txt
+          claude plugin install kitchen-rules@mint-security
+          claude plugin details kitchen-rules
