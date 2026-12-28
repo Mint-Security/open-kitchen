@@ -6,3 +6,4 @@ dist/
 plugins/*/tsconfig.json
 node_modules/
 .mod-ux/
+plugins/*/evals/results/

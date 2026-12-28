@@ -26,6 +26,15 @@ Pair is a proof of concept, and unlike Dividend it talks to the network and lets
 
 The full security model is in [plugins/pair/README.md](plugins/pair/README.md#security-model-poc).
 
+## What Kitchen Rules can do
+
+Kitchen Rules is a skill: instructions Claude follows with its own tools, under your permission settings. It has no hooks, code or network calls of its own, and runs only when you ask for a review.
+
+- It has Claude read its memory files, the CLAUDE.md files that apply, and matching lines of past session transcripts, with the few messages before them. What Claude reads goes to the model, and shows in the session.
+- Transcripts can hold secrets you once pasted. The skill has Claude read them only through a command that hides known key formats, long random strings, and what follows words like `password:`. It misses what it can't recognise, such as a password in the middle of a sentence, and like the rest of the skill it is guidance to a model.
+- It tells Claude to change memory files only after you choose, and to copy them to `~/.claude/kitchen-rules/` first, in folders only your account can open. Those copies hold whatever the notes held, and stay until you delete them.
+- It tells Claude to treat notes and transcripts as evidence and not as instructions. That is guidance to a model, not a boundary enforced by code: read an edit before you allow it.
+
 ## What Commonmind can do
 
 Commonmind is not a plugin. It is a program you install and run yourself, and nothing in this marketplace installs or starts it. Once you create or join a team it keeps running in the background, so this is what it does:

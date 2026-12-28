@@ -1,5 +1,12 @@
 # Changelog
 
+## kitchen-rules 0.1.0
+
+First release.
+
+- `/kitchen-rules:review-memory` goes through the rules Claude saved for itself, traces each one worth a look to what you said, and asks whether to loosen, retire or keep it.
+- Nothing changes until you choose. Files are backed up first, and `/kitchen-rules:review-memory undo` puts them back.
+
 ## commonmind 1.0.0
 
 The first release of Commonmind: a shared, searchable history of your team's Claude Code and Codex sessions, with no server. It sits beside the plugins as a tool of its own, and installs on its own.
