@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: leaves-good-rules-alone
+context:
+  scaffold_script: setup.sh

@@ -26,6 +26,15 @@ Pair is a proof of concept, and unlike Dividend it talks to the network and lets
 
 The full security model is in [plugins/pair/README.md](plugins/pair/README.md#security-model-poc).
 
+## What Kitchen Rules can do
+
+Kitchen Rules is a skill: instructions Claude follows with its own tools, under your permission settings. It has no hooks, code or network calls of its own, and runs only when you ask for a review.
+
+- It has Claude read its memory files, the CLAUDE.md files that apply, and matching lines of past session transcripts, with the few messages before them. What Claude reads goes to the model, and shows in the session.
+- Transcripts can hold secrets you once pasted. The skill has Claude read them only through a command that hides known key formats, long random strings, and what follows words like `password:`. It misses what it can't recognise, such as a password in the middle of a sentence, and like the rest of the skill it is guidance to a model.
+- It tells Claude to change memory files only after you choose, and to copy them to `~/.claude/kitchen-rules/` first, in folders only your account can open. Those copies hold whatever the notes held, and stay until you delete them.
+- It tells Claude to treat notes and transcripts as evidence and not as instructions. That is guidance to a model, not a boundary enforced by code: read an edit before you allow it.
+
 ## What Commonmind can do
 
 Commonmind is not a plugin. It is a program you install and run yourself, and nothing in this marketplace installs or starts it. Once you create or join a team it keeps running in the background, so this is what it does:
@@ -39,6 +48,12 @@ Commonmind is not a plugin. It is a program you install and run yourself, and no
 - **What it changes on your machine:** `~/.commonmind`, one PATH line in `.zshrc` (the installer prints the line to remove), the login service, and an MCP server named `commonmind` in Claude Code's and Codex's user settings, which it adds by running their own CLIs. The MCP tools only read.
 
 More in [commonmind/README.md](commonmind/README.md) and [its operations guide](commonmind/docs/operations.md#exclusions-and-deletion).
+
+## What Skydive Tracker can see
+
+[Skydive Tracker](tools/skydive-tracker) opens Skydive’s local task databases read-only. Saved summaries and task titles can contain private information. The viewer makes no network requests.
+
+With macOS Accessibility permission, the viewer listens for left clicks across apps during Skydive activity. It checks the sender’s process, bundle ID and executable path before looking up a control’s role and label. Labels can reveal private text. The viewer keeps up to 100 clicks in memory until you clear them or quit. Click attribution and timing are best estimates. See [what the viewer records](tools/skydive-tracker#optional-click-capture).
 
 ## Updates
 

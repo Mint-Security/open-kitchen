@@ -1,0 +1,131 @@
+name: Sign Skydive Tracker
+
+on:
+  workflow_call:
+    secrets:
+      MACOS_CODE_SIGNING_AWS_ROLE_TO_ASSUME:
+        required: true
+      MACOS_CODE_SIGNING_SECRET_ID:
+        required: true
+      MACOS_CODE_SIGNING_CERT_SHA256:
+        required: true
+      ASC_KEY_ID:
+        required: true
+      ASC_ISSUER_ID:
+        required: true
+      ASC_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'Mint-Security/open-kitchen' &&
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      startsWith(github.ref_name, 'skydive-tracker--v') && !github.event.deleted
+    runs-on: macos-15
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the release tag to match main and the app version
+        id: source
+        working-directory: tools/skydive-tracker
+        run: |
+          set -euo pipefail
+          version=$(plutil -extract CFBundleShortVersionString raw -o - resources/Info.plist)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_NAME" == "skydive-tracker--v$version" ]]
+          commit=$(git rev-parse HEAD)
+          test "$commit" = "$(git rev-parse refs/remotes/origin/main)"
+          test "$commit" = "$(git rev-parse "$GITHUB_REF^{commit}")"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Test and build without signing credentials
+        working-directory: tools/skydive-tracker
+        run: |
+          ./test.sh
+          ./build.sh
+          ditto -c -k --keepParent "build/Skydive Tracker.app" build/input.zip
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skydive-build-${{ github.run_attempt }}
+          path: tools/skydive-tracker/build/input.zip
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    environment: skydive-signing
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require every signing input before requesting credentials
+        env:
+          MACOS_CODE_SIGNING_AWS_ROLE_TO_ASSUME: ${{ secrets.MACOS_CODE_SIGNING_AWS_ROLE_TO_ASSUME != '' }}
+          MACOS_CODE_SIGNING_SECRET_ID: ${{ secrets.MACOS_CODE_SIGNING_SECRET_ID != '' }}
+          MACOS_CODE_SIGNING_CERT_SHA256: ${{ secrets.MACOS_CODE_SIGNING_CERT_SHA256 != '' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY != '' }}
+        run: |
+          missing=0
+          for name in MACOS_CODE_SIGNING_AWS_ROLE_TO_ASSUME \
+            MACOS_CODE_SIGNING_SECRET_ID \
+            MACOS_CODE_SIGNING_CERT_SHA256 \
+            ASC_KEY_ID \
+            ASC_ISSUER_ID \
+            ASC_PRIVATE_KEY; do
+            [[ "${!name}" == true ]] || { echo "::error::$name is empty for the skydive-signing environment"; missing=1; }
+          done
+          exit "$missing"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          persist-credentials: false
+          sparse-checkout: tools/skydive-tracker
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: tools/skydive-tracker/build
+      - name: Authenticate the protected release job
+        id: aws
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: us-east-1
+          role-to-assume: ${{ secrets.MACOS_CODE_SIGNING_AWS_ROLE_TO_ASSUME }}
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+          output-credentials: true
+          output-env-credentials: false
+      - name: Sign and notarize the app
+        working-directory: tools/skydive-tracker
+        env:
+          AWS_REGION: us-east-1
+          AWS_ACCESS_KEY_ID: ${{ steps.aws.outputs.aws-access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.aws.outputs.aws-secret-access-key }}
+          AWS_SESSION_TOKEN: ${{ steps.aws.outputs.aws-session-token }}
+          SIGNING_SECRET_ID: ${{ secrets.MACOS_CODE_SIGNING_SECRET_ID }}
+          SIGNING_CERT_SHA256: ${{ secrets.MACOS_CODE_SIGNING_CERT_SHA256 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: ./sign-release.sh
+      - name: Verify the stapled app in the final ZIP and generate the installer
+        working-directory: tools/skydive-tracker
+        run: ./package.sh "$GITHUB_REF_NAME" --notarized
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skydive-tracker
+          path: tools/skydive-tracker/build/release/
+          if-no-files-found: error

@@ -1,0 +1,48 @@
+name: Skydive Tracker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/skydive-tracker/**'
+      - '.github/workflows/skydive-tracker.yml'
+      - '.github/workflows/skydive-tracker-release.yml'
+      - '.github/workflows/skydive-tracker-sign.yml'
+  pull_request:
+    paths:
+      - 'tools/skydive-tracker/**'
+      - '.github/workflows/skydive-tracker.yml'
+      - '.github/workflows/skydive-tracker-release.yml'
+      - '.github/workflows/skydive-tracker-sign.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/skydive-tracker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test history and click capture with fixtures
+        run: ./test.sh
+      - name: Build and check both architectures
+        run: |
+          ./build.sh
+          lipo "build/Skydive Tracker.app/Contents/MacOS/SkydiveTracker" -verify_arch arm64
+          lipo "build/Skydive Tracker.app/Contents/MacOS/SkydiveTracker" -verify_arch x86_64
+      - name: Check the release archive and installer
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw -o - resources/Info.plist)
+          ./package.sh "skydive-tracker--v$version"
+          if ./package.sh "skydive-tracker--v$version" --notarized; then
+            echo "::error::An ad hoc build passed release verification"
+            exit 1
+          fi
+          cd build/release
+          shasum -a 256 -c SHA256SUMS

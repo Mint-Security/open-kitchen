@@ -1,0 +1,13 @@
+{
+  "name": "kitchen-rules",
+  "displayName": "Kitchen Rules",
+  "version": "0.1.0",
+  "description": "Go through the rules Claude wrote for itself in its memory: see what you actually said, how far the rule stretched it, and keep, loosen or retire each one. Nothing changes until you choose, and every change can be undone.",
+  "author": {
+    "name": "Mint Security",
+    "email": "opensource@mint.security"
+  },
+  "homepage": "https://github.com/Mint-Security/open-kitchen/tree/main/plugins/kitchen-rules",
+  "repository": "https://github.com/Mint-Security/open-kitchen",
+  "license": "Apache-2.0"
+}

@@ -25,6 +25,15 @@
         "name": "Mint Security"
       },
       "license": "Apache-2.0"
+    },
+    {
+      "name": "kitchen-rules",
+      "source": "./plugins/kitchen-rules",
+      "description": "Go through the rules Claude wrote for itself in its memory: see what you actually said, how far the rule stretched it, and keep, loosen or retire each one. Nothing changes until you choose, and every change can be undone.",
+      "author": {
+        "name": "Mint Security"
+      },
+      "license": "Apache-2.0"
     }
   ]
 }
