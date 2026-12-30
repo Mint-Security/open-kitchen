@@ -2,7 +2,7 @@
 
 Dividend explains what a Claude Code session carries and costs, while you work: a tip above the prompt when something is worth knowing, a short explanation in each, and a pane with the session's figures. It covers three areas, each of which can be turned off on its own: the prompt cache, the context, and your plan's limits.
 
-Dividend needs Claude Code 2.1.291 or newer; it is tested on 2.1.291. To install it, from a shell:
+Dividend needs Claude Code 2.1.291 or newer; it is tested on 2.1.291 and 2.1.358. To install it, from a shell:
 
 ```bash
 claude plugin marketplace add Mint-Security/open-kitchen
