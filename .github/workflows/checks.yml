@@ -36,7 +36,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        claude-code: ${{ github.event_name == 'schedule' && fromJSON('["latest"]') || fromJSON('["2.1.291"]') }}
+        # Pushes and PRs: the oldest version the READMEs support, and a recent one (raise it once the nightly run
+        # is green on something newer). Nightly and manual runs: the newest release.
+        claude-code: ${{ contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event_name) && fromJSON('["latest"]') || fromJSON('["2.1.291", "2.1.358"]') }}
     env:
       DISABLE_AUTOUPDATER: '1'
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
