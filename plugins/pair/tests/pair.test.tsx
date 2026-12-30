@@ -129,7 +129,7 @@ const makeWorld = (on: On, clock: MockClock) => {
   const reply = (status: number, body?: unknown) => ({
     value: { status, ok: status < 300, headers: {}, text: body === undefined ? '' : JSON.stringify(body) }
   })
-  const devicesOf = (body: string | undefined) => (JSON.parse(body ?? '{}') as { devices: { deviceID: string }[] }).devices.map(d => d.deviceID)
+  const devicesOf = (body: unknown) => (JSON.parse(String(body ?? '{}')) as { devices: { deviceID: string }[] }).devices.map(d => d.deviceID)
 
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
   on('session.messages', () => {
@@ -323,12 +323,12 @@ const makeWorld = (on: On, clock: MockClock) => {
       if (url.pathname.startsWith('/rest/config/devices/')) {
         if (method === 'PUT') w.admitted.add(last)
         else if (method === 'DELETE') w.admitted.delete(last)
-        else w.patches.push({ id: last, addresses: (JSON.parse(e.init.body ?? '{}') as { addresses: string[] }).addresses })
+        else w.patches.push({ id: last, addresses: (JSON.parse(String(e.init.body ?? '{}')) as { addresses: string[] }).addresses })
         return reply(200)
       }
       if (url.pathname.startsWith('/rest/config/folders/')) {
         if (method === 'PUT') {
-          const body = JSON.parse(e.init.body ?? '{}') as { path: string; type: string; order?: string }
+          const body = JSON.parse(String(e.init.body ?? '{}')) as { path: string; type: string; order?: string }
           w.folders.set(last, { path: body.path, type: body.type, devices: devicesOf(e.init.body), order: body.order })
           w.folderPuts.push(last)
           return reply(200)
@@ -434,7 +434,7 @@ const briefOf = (ev: PairEvent): string[] =>
 const composer = { kind: 'composer' }
 
 const SITE = { bodyColumns: 100, scroll: { offset: 0, bodyRows: 40 }, view: {} }
-const BAND = { hasSurvey: false, isWorking: false, maxRows: 12, ...SITE }
+const BAND = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 12, ...SITE }
 const PANE = { title: 'Pair', isFocused: true, placement: 'dock' as const, ...SITE }
 
 const seconds = async (clock: MockClock, n: number) => {

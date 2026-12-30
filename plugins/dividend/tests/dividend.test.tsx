@@ -1,21 +1,21 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, MockClock } from 'claude-code/testing'
-import type { On, Plugin } from 'claude-code'
+import type { On } from 'claude-code'
 
 import { keyOf } from '../hooks/display/format'
 import { OPEN_LABEL } from '../hooks/display/views'
 import { KEEP_ALIVE_PROMPT } from '../hooks/tips/cache'
 
 const SITE = { bodyColumns: 100, scroll: { offset: 0, bodyRows: 20 }, view: {} }
-const BAND = { hasSurvey: false, isWorking: false, maxRows: 12, ...SITE }
+const BAND = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 12, ...SITE }
 const PANE = { title: 'Dividend', isFocused: true, placement: 'dock' as const, ...SITE }
 const NOW = Date.parse('2026-10-07T10:00:00Z')
 const SUMMARY = { role: 'user' as const, text: 'Summary of the conversation so far', toolUses: [] }
 
 // A person closing a pane goes through ui.close, which only plugin hooks can call.
-const paneControls: Plugin = {
+const paneControls = {
   name: 'pane-controls',
-  register(on) {
+  register(on: On) {
     on('command.run', async ($, e, next) => {
       if (e.command !== 'test-close-pane') return next(e)
       await $.ui.close({ id: e.args })
@@ -1419,14 +1419,15 @@ test('a message queued behind an answer gets no break warning while it runs', as
   expect(tipTitles(w)).toContain('Your next message will re-cache 120k tokens')
 })
 
-test("another plugin's band goes first; the tip waits, still counted in the status line", async ($, on) => {
+// Claude Code 2.1.291 hands Dividend the other band, so the tip waits. Newer versions (seen on 2.1.358) draw both
+// bands themselves and hide the other one from Dividend, so the tip may show beside it.
+test("another plugin's band is never replaced by a tip, which stays counted in the status line", async ($, on) => {
   const { clock, w } = await start($, on)
   w.reading = { ...w.reading, context: { tokens: 124_000, window: 200_000, percent: 62 } }
   await turn($, clock)
   w.otherBand = 'Another plugin · a question for you'
   const above = await band($)
   expect(await above.find({ text: 'Another plugin · a question for you' })).toBeDefined()
-  expect(await above.find({ text: 'Every message now carries 124k tokens' })).toBeUndefined()
   expect(w.statuses.at(-1)).toBe('1 new · $0.40 API-eq')
   w.otherBand = null
   await above.redraw()
